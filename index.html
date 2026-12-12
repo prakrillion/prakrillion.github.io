@@ -124,10 +124,35 @@
   .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
   .chip { padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #ffffff12; border: 1px solid #ffffff33; }
   .chip.on { background: var(--lime); color: var(--bg); border-color: var(--lime); }
+  .card .acts { display: flex; gap: 2px; }
+  .edit { flex-direction: column; align-items: stretch; gap: 8px; outline: 2px solid var(--lime); }
+  .edit input, .edit select {
+    min-width: 0; width: 100%; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px;
+    border: 2px solid #ffffff33; background: #00000077; color: #fff;
+  }
+  .edit label { font-size: .75rem; opacity: .7; display: block; margin-bottom: 2px; }
+  .edit .btns { display: flex; gap: 8px; }
+  .edit .btns button { flex: 1; padding: 8px; font-size: .9rem; opacity: 1; }
+  .edit .btns .save { background: var(--lime); color: var(--bg); }
   .otools { margin-top: 14px; padding: 18px; border-radius: 18px; background: #ffffff08; }
   #qList { margin-top: 14px; padding-left: 22px; }
   #qList li { padding: 6px 0; }
   #qList button { margin-left: 8px; padding: 2px 8px; font-size: .8rem; }
+  .guessrow { flex-wrap: nowrap; }
+  .guessrow input { min-width: 0; }
+  @media (max-width: 600px) {
+    body { padding: 24px 12px 48px; }
+    .sub { letter-spacing: .12em; }
+    .qotd, .maker { padding: 18px 14px; }
+    input { font-size: 16px; min-width: 0; }
+    .rate button { padding: 10px 14px; font-size: .9rem; }
+    .qbtns button { flex: 1; padding: 12px; }
+    .col { min-height: 0; }
+    .card button { padding: 8px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -138,9 +163,9 @@
     <div class="qnum" id="qnum">question of the day</div>
     <div class="qtext" id="qtext">loading…</div>
     <div class="row">
-      <input id="name" placeholder="your name (for the leaderboard)" maxlength="30" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
+      <input id="name" placeholder="your name (for the leaderboard)" maxlength="30" autocomplete="off" style="font-size:1rem;padding:10px 14px">
     </div>
-    <div class="row" style="margin-top:10px">
+    <div class="row guessrow" style="margin-top:10px">
       <input id="guess" placeholder="type a stim…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="main" id="guessBtn">GUESS</button>
     </div>
@@ -172,7 +197,7 @@
       <button id="random" title="random word">🎲</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <input id="custom" placeholder="or write the stim yourself if the rule gets it wrong (optional)" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
+      <input id="custom" placeholder="or write the stim yourself if the rule gets it wrong (optional)" autocomplete="off" style="font-size:1rem;padding:10px 14px">
     </div>
 
     <div class="result" id="result">
@@ -182,7 +207,7 @@
         <div class="taglabel">tag it so it shows up in questions (pick any):</div>
         <div class="tags" id="tagChips"></div>
         <div class="row" style="justify-content:center;margin-top:8px">
-          <input id="newTag" placeholder="+ new tag" maxlength="20" autocomplete="off" style="font-size:.9rem;padding:8px 12px;flex:0 1 200px;min-width:120px">
+          <input id="newTag" placeholder="+ new tag" maxlength="20" autocomplete="off" style="font-size:1rem;padding:8px 12px;flex:0 1 200px;min-width:120px">
         </div>
       </div>
       <div class="rate" id="rate" hidden>
@@ -208,8 +233,8 @@
     <div class="otools">
       <p class="hint" style="opacity:.8">Questions rotate one per day. Each one pulls every stim with its tag. New questions join the rotation tomorrow.</p>
       <div class="row">
-        <input id="qNew" placeholder="question, e.g. Name a pra'd snack" maxlength="80" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
-        <input id="qCat" placeholder="tag, e.g. snack" maxlength="20" list="catList" autocomplete="off" style="font-size:.95rem;padding:10px 14px;flex:0 1 160px;min-width:120px">
+        <input id="qNew" placeholder="question, e.g. Name a pra'd snack" maxlength="80" autocomplete="off" style="font-size:1rem;padding:10px 14px">
+        <input id="qCat" placeholder="tag, e.g. snack" maxlength="20" list="catList" autocomplete="off" style="font-size:1rem;padding:10px 14px;flex:0 1 160px;min-width:120px">
         <button class="main" id="qAdd">ADD</button>
       </div>
       <datalist id="catList"></datalist>
@@ -285,6 +310,7 @@
   let db = null, readOnly = false, isOwner = false, uid = null;
   let stimsLoaded = false, qLoaded = false, scoresLoaded = false;
   let docs = {};                        // stimsby/<person> -> items[]
+  let editingId = null;                 // card being edited (board won't redraw under it)
 
   $("name").value = local.get("prakrillion-name") || "";
   function setStatus(t) { $("status").textContent = t; }
@@ -371,7 +397,52 @@
     }
   }
 
+  async function saveEdit(s, changes) {
+    if (db) {
+      try {
+        const items = (docs[s.owner] || []).map(x => x.id === s.id ? { ...x, ...changes } : x);
+        await db.collection("stimsby").doc(s.owner).set({ items });
+      } catch { setStatus("couldn't save that edit."); }
+    } else {
+      stims = stims.map(x => x === s ? { ...x, ...changes } : x);
+      local.set("prakrillion-v2", stims);
+    }
+    editingId = null;
+    renderAll();
+  }
+
+  function editCard(s) {
+    const card = document.createElement("div");
+    card.className = "card edit";
+    card.innerHTML = `
+      <div><label>stim</label><input class="e-stim" maxlength="40"></div>
+      <div><label>recipe</label><input class="e-recipe" maxlength="60" placeholder="pra + …"></div>
+      <div><label>tier</label><select class="e-tier"></select></div>
+      <div><label>tags (comma separated)</label><input class="e-cats" maxlength="120" placeholder="mood, food"></div>
+      <div class="btns"><button class="cancel">cancel</button><button class="save">save</button></div>`;
+    const q = c => card.querySelector(c);
+    q(".e-stim").value = s.stim;
+    q(".e-recipe").value = s.recipe || "";
+    for (const [k, t] of Object.entries(TIERS)) {
+      const o = document.createElement("option"); o.value = k; o.textContent = t.name; q(".e-tier").append(o);
+    }
+    q(".e-tier").value = TIERS[s.tier] ? s.tier : "common";
+    q(".e-cats").value = (s.cats || []).join(", ");
+    q(".cancel").onclick = () => { editingId = null; renderAll(); };
+    q(".save").onclick = () => {
+      const stim = q(".e-stim").value.trim().toLowerCase();
+      if (!stim) return;
+      saveEdit(s, {
+        stim, recipe: q(".e-recipe").value.trim(), tier: q(".e-tier").value,
+        cats: [...new Set(q(".e-cats").value.split(",").map(slug).filter(Boolean))],
+      });
+    };
+    card.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") q(".save").click(); if (e.key === "Escape") q(".cancel").click(); });
+    return card;
+  }
+
   function renderBoard() {
+    if (editingId) return;              // don't wipe the open editor when data arrives
     $("board").innerHTML = "";
     const sorted = stims.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
     for (const [k, t] of Object.entries(TIERS)) {
@@ -390,10 +461,20 @@
         text.querySelector(".r").textContent = [s.recipe, (s.cats || []).map(c => "#" + c).join(" "), s.by && "by " + s.by].filter(Boolean).join(" · ");
         card.append(text);
         if (db ? isOwner : !readOnly) {
+          const acts = document.createElement("div"); acts.className = "acts";
+          const ed = document.createElement("button");
+          ed.textContent = "✏️"; ed.title = "edit"; ed.setAttribute("aria-label", "edit " + s.stim);
+          ed.onclick = () => {
+            editingId = s.id;
+            const form = editCard(s);
+            card.replaceWith(form);
+            form.querySelector(".e-stim").focus();
+          };
           const del = document.createElement("button");
-          del.textContent = "✕"; del.title = "remove";
+          del.textContent = "✕"; del.title = "remove"; del.setAttribute("aria-label", "remove " + s.stim);
           del.onclick = () => remove(s);
-          card.append(del);
+          acts.append(ed, del);
+          card.append(acts);
         }
         col.append(card);
       }
