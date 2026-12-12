@@ -2,7 +2,11 @@
 
 A krillion stims. Everything is pra.
 
-Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Every day there's a **question of the day**: type stims that fit it, Krillion-style. Small typos get autocorrected (one letter off, on stims 5+ letters long), except a few that must be exact (prakaaa needs all 3 a's). Rarer stims are worth more points, and there's a shared daily and all-time leaderboard (🥇 for finding a stim before anyone else).
+Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Every day there's a **Daily Flight** 🕊️: 5 questions, 45 seconds each. Type stims that fit each question. Every stim lifts your pigeon higher (10 m for common, up to 100 m for one in a prakrillion). Can you get above the Space Needle?
+
+- Small typos get autocorrected (one letter off, on stims 5+ letters long), except a few that must be exact (prakaaa needs all 3 a's).
+- Once 3+ people have played a question, **rarity is decided by players**: the fewer of you who found a stim, the more it's worth. Before that, the stim's board tier is used.
+- Shared leaderboard: today's altitude, all-time altitude, 🥇 for finding a stim first, 🔥 for days in a row.
 
 You can also make new stims, tag them (#mood, #food, #person…) so they show up in matching questions, and rank them:
 
@@ -31,7 +35,8 @@ When you open it locally, the board saves to your own browser only. The shared b
 Where things are in `index.html`:
 - `praify()`: the pra rule
 - `TIERS`: the tiers (names, emoji, descriptions)
-- `BUILTIN_QUESTIONS`: the question of the day list (one per day, loops). Each question pulls every stim tagged with its `cat`; `"*"` means every stim. Max can also add questions from the ⚙️ owner tools on the live site
+- `ROUNDS`, `ROUND_SECS`, `PTS`, `MILESTONES`: flight length, timer, meters per rarity, altitude landmarks
+- `BUILTIN_QUESTIONS`: the question pool (each flight picks 4 plus "any stim" as the finale). Each question pulls every stim tagged with its `cat`; `"*"` means every stim. Max can also add questions from the ⚙️ owner tools on the live site
 - `STRICT`: stims that must be typed exactly (no typo help), like prakaaa
 - `RANDOM_WORDS`: what the 🎲 button picks from
 - The `<style>` block: all the neon

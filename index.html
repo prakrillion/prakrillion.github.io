@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAKRILLION</title>
-<meta name="claude:search" content="A daily question-of-the-day guessing game with a shared leaderboard and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
+<meta name="claude:search" content="A pigeon-themed daily flight of five timed trivia questions with a shared leaderboard and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
 <style>
   :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -110,7 +110,7 @@
   .lb {
     margin-top: 24px; width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
   }
-  .lb .hint { grid-column: 1 / -1; margin-top: 0; }
+  .lb .hint, .lb .lbname { grid-column: 1 / -1; margin-top: 0; }
   .lbcol { border-radius: 18px; padding: 16px 18px; background: #ffffff0a; border: 2px solid #ffffff22; }
   .lbcol h3 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.1rem; margin-bottom: 8px; }
   .lbcol ol { padding-left: 22px; }
@@ -138,6 +138,37 @@
   #qList { margin-top: 14px; padding-left: 22px; }
   #qList li { padding: 6px 0; }
   #qList button { margin-left: 8px; padding: 2px 8px; font-size: .8rem; }
+  body { --sky: 0; background: linear-gradient(180deg, color-mix(in srgb, #0b0014 calc(100% - var(--sky) * 100%), #1a3a6b), #0b0014 70%); background-attachment: fixed; }
+  .qtop { display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .how-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: .95rem; }
+  .altbox { margin: 12px 0 6px; }
+  .altnum { font-weight: 700; }
+  .altnum b { font-family: "Arial Black", Impact, sans-serif; font-size: 1.6rem; color: #ffd23f; }
+  .altnum span { opacity: .75; font-size: .9rem; margin-left: 4px; }
+  .alttrack { position: relative; height: 34px; margin: 8px 14px 0; border-bottom: 2px dashed #ffffff33; }
+  .alttrack .tick { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: .9rem; opacity: .6; }
+  .alttrack .bird { position: absolute; bottom: 6px; left: 0; transform: translateX(-50%); transition: left .8s cubic-bezier(.2, 1.4, .4, 1); font-size: 1.4rem; }
+  .alttrack .bird::after { content: "🕊️"; display: inline-block; transform: scaleX(-1); }
+  .lede { opacity: .75; margin-bottom: 14px; }
+  button.big { margin-top: 16px; font-size: 1.3rem; padding: 16px 36px; }
+  .roundrow { display: flex; justify-content: space-between; font-weight: 800; font-size: .9rem; opacity: .85; }
+  .timer { color: #ffd23f; font-variant-numeric: tabular-nums; }
+  .timetrack { height: 8px; border-radius: 99px; background: #ffffff1a; overflow: hidden; margin-top: 6px; }
+  .timebar { height: 100%; width: 100%; background: linear-gradient(90deg, #3ce0a8, #ffd23f); transition: width .25s linear; }
+  .timebar.low { background: #ff4d6d; }
+  .slot { display: inline-flex; align-items: center; gap: 6px; }
+  .slot .pg { flex: none; }
+  .final b { display: block; font-family: "Arial Black", Impact, sans-serif; font-size: clamp(2.6rem, 10vw, 4rem); color: #ffd23f; text-shadow: 0 0 24px #ffd23f66; }
+  .final span { opacity: .8; font-weight: 700; }
+  .countdown { margin-top: 14px; font-weight: 700; opacity: .7; font-variant-numeric: tabular-nums; }
+  #recap { margin-top: 20px; text-align: left; display: grid; gap: 14px; }
+  .recapq .rq { font-weight: 800; margin-bottom: 4px; }
+  .recapq .slots { justify-content: flex-start; margin-top: 4px; }
+  .modal { position: fixed; inset: 0; background: #000000aa; display: grid; place-items: center; padding: 16px; z-index: 10; }
+  .sheet { max-width: 460px; width: 100%; background: #160a26; border: 3px solid #ffd23f; border-radius: 22px; padding: 24px; box-shadow: 0 0 40px #ffd23f44; }
+  .sheet h2 { font-family: "Arial Black", Impact, sans-serif; margin-bottom: 12px; }
+  .sheet ol { padding-left: 20px; display: grid; gap: 8px; margin-bottom: 18px; line-height: 1.4; }
+  .sheet button { width: 100%; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -160,25 +191,71 @@
   <div class="sub">a krillion stims · everything is pra</div>
 
   <section class="qotd" id="qotd">
-    <div class="qnum" id="qnum">question of the day</div>
+    <div class="qtop"><span class="qnum" id="qnum">daily flight</span><button class="how-btn" id="howBtn" aria-label="how to play">?</button></div>
+    <div class="altbox">
+      <div class="altnum"><b id="alt">0</b> m <span id="altNote">pecking crumbs on the sidewalk</span></div>
+      <div class="alttrack" aria-hidden="true">
+        <span class="tick" style="left:49%" title="Suzzallo">🏛️</span>
+        <span class="tick" style="left:62%" title="Space Needle">🗼</span>
+        <span class="tick" style="left:76%" title="clouds">☁️</span>
+        <span class="tick" style="left:99%" title="Mount Rainier">🏔️</span>
+        <span class="bird" id="altBird"></span>
+      </div>
+    </div>
     <div class="qtext" id="qtext">loading…</div>
-    <div class="row">
-      <input id="name" placeholder="your name (for the leaderboard)" maxlength="30" autocomplete="off" style="font-size:1rem;padding:10px 14px">
+
+    <div id="stStart">
+      <p class="lede">5 questions · 45 seconds each · rarer stims fly you higher</p>
+      <button class="main big" id="takeOff">🕊️ TAKE OFF</button>
     </div>
-    <div class="row guessrow" style="margin-top:10px">
-      <input id="guess" placeholder="type a stim…" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="main" id="guessBtn">GUESS</button>
+
+    <div id="stPlay" hidden>
+      <div class="roundrow"><span id="roundNum"></span><span class="timer" id="timer">45s</span></div>
+      <div class="timetrack"><div class="timebar" id="timeBar"></div></div>
+      <div class="row guessrow" style="margin-top:12px">
+        <input id="guess" placeholder="type a stim…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="main" id="guessBtn">GUESS</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="qmeta">found <b id="found">0</b> of <span id="total">0</span></div>
+      <div class="slots" id="slots"></div>
+      <div class="qbtns"><button id="skip">skip question →</button></div>
     </div>
-    <div class="feedback" id="feedback"></div>
-    <div class="qmeta">found <b id="found">0</b> of <span id="total">0</span> · <b id="score">0</b> pts</div>
-    <div class="slots" id="slots"></div>
-    <div class="qbtns">
-      <button id="giveUp">give up &amp; reveal</button>
-      <button id="share">copy my result</button>
+
+    <div id="stBetween" hidden>
+      <p class="lede">here's everything you could've found:</p>
+      <div class="slots" id="reveal"></div>
+      <div class="qbtns"><button class="main" id="nextBtn">next question →</button></div>
+    </div>
+
+    <div id="stDone" hidden>
+      <div class="final"><b id="finalAlt">0 m</b><span id="finalNote"></span></div>
+      <div class="qbtns"><button class="main" id="share">copy my result</button></div>
+      <div class="hint" id="shareMsg" style="opacity:.8"></div>
+      <div class="countdown" id="countdown"></div>
+      <div id="recap"></div>
     </div>
   </section>
 
+  <div class="modal" id="how" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="sheet">
+      <h2 id="howTitle">how to fly 🕊️</h2>
+      <ol>
+        <li>Every day there's a new flight: <b>5 questions, 45 seconds each</b>.</li>
+        <li>Type stims that fit the question. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
+        <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 10 m for common, up to 100 m for one in a prakrillion.</li>
+        <li>Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
+        <li>🥇 = found it first today. 🔥 = days in a row. Can you get above the Space Needle?</li>
+        <li>Make your own stims at the bottom of the page and tag them so they show up in questions.</li>
+      </ol>
+      <button class="main" id="howClose">let's fly</button>
+    </div>
+  </div>
+
   <section class="lb">
+    <div class="row lbname">
+      <input id="name" placeholder="your name (to get on the leaderboard)" maxlength="30" autocomplete="off" style="font-size:1rem;padding:10px 14px">
+    </div>
     <div class="lbcol">
       <h3>🏆 today</h3>
       <ol id="lbToday"><li class="empty">nobody yet. be first.</li></ol>
@@ -187,7 +264,7 @@
       <h3>📈 all time</h3>
       <ol id="lbAll"><li class="empty">nobody yet.</li></ol>
     </div>
-    <div class="hint" id="lbNote">🥇 = found a stim before anyone else today</div>
+    <div class="hint" id="lbNote">🥇 = found a stim before anyone else today · 🔥 = days in a row</div>
   </section>
 
   <section class="maker">
@@ -482,27 +559,34 @@
     }
   }
 
-  // ===== Question of the day =====
-  function questionList() {
-    // custom questions join the rotation the day after they're added, so today's never shifts
-    return BUILTIN_QUESTIONS.concat(customQs.filter(q => q.added < today));
-  }
-  function currentQ() {
-    const list = questionList();
-    return list[((dayNum - 1) % list.length + list.length) % list.length];
+  // ===== Daily Flight: 5 timed questions, rarer stims fly you higher =====
+  const ROUNDS = 5, ROUND_SECS = 45, RARITY_MIN_PLAYERS = 3;
+  const PTS = { common: 10, school: 20, rare: 30, deep: 60, clever: 60, krill: 100 };   // 1 pt = 1 m of altitude
+  const MILESTONES = [
+    [0, "pecking crumbs on the sidewalk"], [20, "on a bus stop roof"], [60, "above Suzzallo's spires"],
+    [184, "above the Space Needle"], [284, "above Columbia Center"], [600, "in the clouds"],
+    [1500, "in the jet stream"], [4392, "over Mount Rainier"], [8849, "higher than Everest. impossible pigeon."],
+  ];
+  const ALT_MAX = 4392;
+
+  // pigeon drawing for a rarity tier (colors are fixed constants)
+  function pigeon(tier, size = 22) {
+    const c = COLORS[tier] || COLORS.common;
+    const crown = tier === "krill" ? '<path d="M25 5l2.5-4 2.5 3 2.5-3 2.5 4z" fill="#ffd23f"/>' : "";
+    return `<svg class="pg" viewBox="0 0 42 32" width="${size}" height="${Math.round(size * .76)}" aria-hidden="true">` +
+      `<path d="M2 21c6-1 9-7 18-7 6 0 10 2 13 6l-6 2c-3 4-9 6-15 5-4-1-7-3-10-6z" fill="${c}"/>` +
+      `<path d="M10 18c4-6 10-8 15-6-3 4-9 6-15 6z" fill="#00000040"/>` +
+      `<circle cx="30" cy="11" r="5.2" fill="${c}"/><path d="M35 10.5l5 1.6-5 1.1z" fill="#ffb37a"/>` +
+      `<circle cx="31.6" cy="9.8" r="1.3" fill="#111"/><path d="M25.5 15c1.5 2 4 3 7 1.6" stroke="#3ce0a8" stroke-width="2.2" fill="none"/>` +
+      crown + `</svg>`;
   }
 
-  const saveKey = "prakrillion-qotd-" + today;
-  const game = (() => {
-    const g = local.get(saveKey) || { found: [], gaveUp: false };
-    g.found = (g.found || []).map(f => typeof f === "string" ? { sp: f, at: 0 } : f);  // older saves were plain strings
-    return g;
-  })();
-  const gotIt = sp => game.found.some(f => f.sp === sp);
-
-  function answers() {
-    const Q = currentQ();
-    const list = Q.cat === "*" ? stims : stims.filter(s => (s.cats || []).includes(Q.cat));
+  function questionList(date = today) {
+    // custom questions join the day after they're added, so today's flight never shifts
+    return BUILTIN_QUESTIONS.concat(customQs.filter(q => q.added < date));
+  }
+  const answersFor = cat => {
+    const list = cat === "*" ? stims : stims.filter(s => (s.cats || []).includes(cat));
     const seen = new Set(), out = [];
     for (const s of list) {
       const sp = spaced(s.stim);
@@ -511,8 +595,81 @@
       out.push({ stim: s.stim, sp, k: key(s.stim), tier: TIERS[s.tier] ? s.tier : "common", strict: STRICT.has(key(s.stim)) });
     }
     return out;
+  };
+  // today's 5 questions: 4 picked by the date (ones with answers first), then "any stim" as the finale
+  function pickFlight() {
+    let seed = dayNum * 7919 + 17;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pool = questionList().filter(q => q.cat !== "*");
+    const withAns = pool.filter(q => answersFor(q.cat).length >= 2), rest = pool.filter(q => !withAns.includes(q));
+    const shuffle = a => a.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    const chosen = shuffle(withAns).concat(shuffle(rest)).slice(0, ROUNDS - 1);
+    const any = BUILTIN_QUESTIONS.find(q => q.cat === "*");
+    return chosen.concat(any).map(q => ({ q: q.q, cat: q.cat }));
   }
-  const scoreOf = (found, all) => all.filter(a => found.some(f => f.sp === a.sp)).reduce((n, a) => n + POINTS[a.tier], 0);
+
+  // ----- my flight for today -----
+  const saveKey = "prakrillion-flight-" + today;
+  let flight = normFlight(local.get(saveKey));
+  function normFlight(f) {
+    if (!f || !Array.isArray(f.rounds)) return { v: 2, phase: "start", qi: 0, startedAt: 0, rounds: [] };
+    f.rounds = f.rounds.filter(r => r && typeof r.cat === "string").map(r => ({ q: String(r.q || ""), cat: r.cat, found: Array.isArray(r.found) ? r.found.filter(x => x && x.sp) : [] }));
+    if (!["start", "play", "between", "done"].includes(f.phase)) f.phase = "start";
+    f.qi = Math.max(0, Math.min(Number(f.qi) || 0, f.rounds.length));
+    return { v: 2, phase: f.phase, qi: f.qi, startedAt: Number(f.startedAt) || 0, rounds: f.rounds };
+  }
+  const round = () => flight.rounds[flight.qi];
+  const progress = f => (f.phase === "done" ? 100 : 0) + f.qi * 10 + (f.phase === "between" ? 5 : 0) + f.rounds.reduce((n, r) => n + r.found.length, 0) / 100;
+
+  // ----- rarity: decided by how many players found it (once enough people have played) -----
+  function dayOf(doc, date) { const d = doc && doc.days && doc.days[date]; return d && Array.isArray(d.rounds) ? d : null; }
+  function roundEnded(d, idx) { return d.phase === "done" || idx < d.qi || (idx === d.qi && d.phase === "between"); }
+  function rarity(date, cat, sp) {
+    const days = [];
+    for (const [id, doc] of Object.entries(scoreDocs)) {
+      const d = id === uid && date === today ? flight : dayOf(doc, date);
+      if (d) days.push(d);
+    }
+    if (date === today && !(uid && scoreDocs[uid])) days.push(flight);   // me, before my first save
+    let players = 0, hits = 0;
+    for (const d of days) d.rounds.forEach((r, i) => {
+      if (r.cat !== cat || !roundEnded(d, i)) return;
+      players++;
+      if (r.found.some(f => f.sp === sp)) hits++;
+    });
+    if (players < RARITY_MIN_PLAYERS) {
+      const s = stims.find(x => spaced(x.stim) === sp);
+      return { tier: s && TIERS[s.tier] ? s.tier : "common", voted: false, players };
+    }
+    const frac = hits / players;
+    return { tier: frac >= .6 ? "common" : frac >= .35 ? "rare" : frac >= .15 ? "deep" : "krill", voted: true, players, hits };
+  }
+  function altitudeOf(d, date) {
+    if (!d) return 0;
+    return d.rounds.reduce((n, r) => n + r.found.reduce((m, f) => m + PTS[rarity(date, r.cat, f.sp).tier], 0), 0);
+  }
+  const milestone = alt => MILESTONES.filter(m => alt >= m[0]).pop()[1];
+
+  // ----- game actions -----
+  function saveFlight() { local.set(saveKey, flight); pushScore(); }
+  function takeOff() {
+    if (db && !(stimsLoaded && qLoaded)) return;
+    flight = { v: 2, phase: "play", qi: 0, startedAt: Date.now(), rounds: pickFlight().map(q => ({ ...q, found: [] })) };
+    saveFlight(); renderGame(); $("guess").focus();
+  }
+  function endRound() {
+    if (flight.phase !== "play") return;
+    flight.phase = "between"; flight.startedAt = 0;
+    saveFlight(); renderGame();
+  }
+  function nextRound() {
+    if (flight.phase !== "between") return;
+    if (flight.qi >= flight.rounds.length - 1) { flight.phase = "done"; flight.qi = flight.rounds.length; }
+    else { flight.qi++; flight.phase = "play"; flight.startedAt = Date.now(); }
+    saveFlight(); renderGame();
+    if (flight.phase === "play") $("guess").focus();
+  }
+  const timeLeft = () => Math.max(0, ROUND_SECS - (Date.now() - flight.startedAt) / 1000);
 
   function feedback(text, color) {
     const f = $("feedback");
@@ -521,28 +678,28 @@
   }
 
   function guess() {
-    const raw = $("guess").value;
-    const g = key(raw), gs = spaced(raw);
+    if (flight.phase !== "play") return;
+    if (timeLeft() <= 0) return endRound();
+    const raw = $("guess").value, g = key(raw), gs = spaced(raw);
     if (!g) return;
     $("guess").value = "";
-    if (game.gaveUp) return feedback("you already gave up today. come back tomorrow.");
-    const all = answers();
-    const open = all.filter(a => !gotIt(a.sp));
-    if (all.some(a => gotIt(a.sp) && (a.sp === gs || (a.k === g && !open.some(o => o.k === g)))))
+    const r = round(), all = answersFor(r.cat);
+    const got = sp => r.found.some(f => f.sp === sp);
+    const open = all.filter(a => !got(a.sp));
+    if (all.some(a => got(a.sp) && (a.sp === gs || (a.k === g && !open.some(o => o.k === g)))))
       return feedback("already got that one.");
-    // 1) exact (spacing ignored, but an exact spacing match wins)
     let hit = open.find(a => a.sp === gs) || open.find(a => a.k === g);
-    // 2) near a must-be-exact answer → no credit, nudge them
     if (!hit && all.some(a => a.strict && a.k !== g && lev(a.k, g) <= 2))
       return feedback("so close… that one has to be spelled exactly 👀", "#ffd23f");
-    // 3) a little autocorrect: one typo, only on answers 5+ letters long
     if (!hit) hit = open.find(a => !a.strict && a.k.length >= 5 && lev(a.k, g) <= 1);
     if (hit) {
-      game.found.push({ sp: hit.sp, at: Date.now() });
-      saveGame();
+      r.found.push({ sp: hit.sp, at: Date.now() });
+      const rr = rarity(today, r.cat, hit.sp);
       const fixed = hit.k !== g ? ` (autocorrected to ${hit.stim})` : "";
-      const first = isFirst(hit.sp) ? " 🥇 first today!" : "";
-      feedback(`${EMOJI[hit.tier]} ${hit.stim}! +${POINTS[hit.tier]}${fixed}${first}`, COLORS[hit.tier]);
+      const first = isFirst(r.cat, hit.sp) ? " 🥇 first today!" : "";
+      feedback(`${hit.stim}! +${PTS[rr.tier]} m${fixed}${first}`, COLORS[rr.tier]);
+      saveFlight();
+      if (open.length === 1) { feedback("🕊️ you found every one!", "#ffd23f"); endRound(); return; }
     } else if (stims.some(s => key(s.stim) === g)) {
       feedback("real stim, wrong question 🤔");
     } else {
@@ -551,68 +708,141 @@
     renderGame();
   }
 
-  function renderGame() {
-    if (db && !(stimsLoaded && qLoaded)) { $("qtext").textContent = "loading…"; return; }
-    const Q = currentQ(), all = answers();
-    const found = all.filter(a => gotIt(a.sp));
-    $("qnum").textContent = `question of the day #${dayNum}`;
-    $("qtext").textContent = Q.q;
-    $("found").textContent = found.length;
-    $("total").textContent = all.length;
-    $("score").textContent = scoreOf(game.found, all);
-    $("slots").innerHTML = "";
-    for (const a of all) {
-      const got = gotIt(a.sp);
-      const el = document.createElement("span");
-      el.className = "slot " + TIERS[a.tier].cls + (got ? "" : game.gaveUp ? " missed" : " locked");
-      el.textContent = got || game.gaveUp ? a.stim : "? ? ?";
+  // ----- rendering -----
+  function chip(a, r, show) {
+    const rr = rarity(today, r.cat, a.sp);
+    const got = r.found.some(f => f.sp === a.sp);
+    const el = document.createElement("span");
+    el.className = "slot" + (got ? "" : show ? " missed" : " locked");
+    el.style.color = COLORS[rr.tier];
+    if (got || show) {
+      el.innerHTML = pigeon(rr.tier, 20);
+      el.append(a.stim);
       const sm = document.createElement("small");
-      sm.textContent = got || game.gaveUp ? "+" + POINTS[a.tier] : EMOJI[a.tier];
+      sm.textContent = (got ? "+" : "") + PTS[rr.tier];
       el.append(sm);
-      $("slots").append(el);
+    } else el.textContent = "? ? ?";
+    return el;
+  }
+
+  function renderAltitude() {
+    const alt = altitudeOf(flight, today);
+    $("alt").textContent = alt;
+    $("altNote").textContent = milestone(alt);
+    const pos = Math.min(1, Math.log1p(alt) / Math.log1p(ALT_MAX));
+    $("altBird").style.left = (pos * 100) + "%";
+    document.body.style.setProperty("--sky", pos.toFixed(3));
+    return alt;
+  }
+
+  let ticker = null;
+  function renderGame() {
+    const ph = flight.phase;
+    for (const id of ["stStart", "stPlay", "stBetween", "stDone"]) $(id).hidden = true;
+    $("qnum").textContent = `daily flight #${dayNum}`;
+    renderAltitude();
+    clearInterval(ticker); ticker = null;
+    if (db && !(stimsLoaded && qLoaded)) { $("qtext").textContent = "loading…"; $("stStart").hidden = false; $("takeOff").disabled = true; return; }
+    $("takeOff").disabled = false;
+
+    if (ph === "start") {
+      $("qtext").textContent = "ready for takeoff?";
+      $("stStart").hidden = false;
+      return;
     }
-    if (!all.length) $("slots").innerHTML = `<span class="empty">no stims tagged for this one yet. tag some below!</span>`;
-    const done = all.length > 0 && found.length === all.length;
-    $("guess").disabled = game.gaveUp || done;
-    if (done && !game.gaveUp) feedback("🦐 you found them all. one in a prakrillion.", "#ffd23f");
+    if (ph === "done") {
+      $("qtext").textContent = "flight complete 🕊️";
+      $("stDone").hidden = false;
+      const alt = altitudeOf(flight, today);
+      $("finalAlt").textContent = alt + " m";
+      $("finalNote").textContent = milestone(alt);
+      $("recap").innerHTML = "";
+      flight.rounds.forEach((r, i) => {
+        const box = document.createElement("div"); box.className = "recapq";
+        const h = document.createElement("div"); h.className = "rq"; h.textContent = `${i + 1}. ${r.q}`;
+        const s = document.createElement("div"); s.className = "slots";
+        for (const a of answersFor(r.cat)) s.append(chip(a, r, true));
+        box.append(h, s); $("recap").append(box);
+      });
+      const tickDone = () => {
+        const t = new Date(); t.setHours(24, 0, 0, 0);
+        const ms = t - Date.now(), h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+        $("countdown").textContent = `next flight in ${h}h ${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`;
+      };
+      tickDone(); ticker = setInterval(tickDone, 1000);
+      return;
+    }
+
+    const r = round();
+    $("qtext").textContent = r.q;
+    $("roundNum").textContent = `question ${flight.qi + 1} of ${flight.rounds.length}`;
+    const all = answersFor(r.cat);
+    $("found").textContent = r.found.length;
+    $("total").textContent = all.length;
+
+    if (ph === "play") {
+      $("stPlay").hidden = false;
+      $("slots").innerHTML = "";
+      for (const a of all) $("slots").append(chip(a, r, false));
+      if (!all.length) $("slots").innerHTML = `<span class="empty">no stims tagged for this one yet. skip it!</span>`;
+      const tick = () => {
+        const left = timeLeft();
+        $("timer").textContent = Math.ceil(left) + "s";
+        $("timeBar").style.width = (left / ROUND_SECS * 100) + "%";
+        $("timeBar").classList.toggle("low", left < 10);
+        if (left <= 0) endRound();
+      };
+      tick(); if (flight.phase === "play") ticker = setInterval(tick, 250);
+    } else {
+      $("stBetween").hidden = false;
+      $("reveal").innerHTML = "";
+      for (const a of all) $("reveal").append(chip(a, r, true));
+      if (!all.length) $("reveal").innerHTML = `<span class="empty">nothing to find on this one.</span>`;
+      $("nextBtn").textContent = flight.qi >= flight.rounds.length - 1 ? "land & see results →" : "next question →";
+    }
   }
 
   // ===== Scores & leaderboard =====
   let writeChain = Promise.resolve(), writePending = false;
-  function saveGame() {
-    local.set(saveKey, game);
-    pushScore();
-  }
   function pushScore() {
     if (!db || !uid || !scoresLoaded || readOnly) return;
     const name = $("name").value.trim();
-    if (!name) { $("lbNote").textContent = "add your name at the top to get on the leaderboard"; return; }
+    if (!name) { $("lbNote").textContent = "👆 add your name above to get on the leaderboard"; return; }
     if (writePending) return;               // a write is queued; it will pick up the latest state
     writePending = true;
     writeChain = writeChain.then(async () => {
       writePending = false;
       const mine = scoreDocs[uid] || {};
-      const all = answers();
-      const days = { ...(mine.days || {}), [today]: { found: game.found, gaveUp: game.gaveUp, pts: scoreOf(game.found, all), total: all.length } };
+      const days = { ...(mine.days || {}), [today]: { ...flight, pts: altitudeOf(flight, today) } };
       await db.collection("scores").doc(uid).set({ name: $("name").value.trim().slice(0, 30), days });
     }).catch(e => {
       if (e && e.code === "invalid_argument") $("lbNote").textContent = "you can watch the leaderboard, but the owner hasn't given you permission to join.";
     });
   }
 
-  // earliest finder of each answer today, across everyone
+  // who found each stim first today (per question)
   function firstFinders() {
     const best = {};
-    for (const [id, d] of Object.entries(scoreDocs)) {
-      const day = d.days && d.days[today];
-      if (!day || !Array.isArray(day.found)) continue;
-      for (const f of day.found) if (f && f.at && (!best[f.sp] || f.at < best[f.sp].at)) best[f.sp] = { at: f.at, id };
+    for (const [id, doc] of Object.entries(scoreDocs)) {
+      const d = id === uid ? flight : dayOf(doc, today);
+      if (!d) continue;
+      for (const r of d.rounds) for (const f of r.found)
+        if (f.at && (!best[r.cat + "|" + f.sp] || f.at < best[r.cat + "|" + f.sp].at)) best[r.cat + "|" + f.sp] = { at: f.at, id };
     }
     return best;
   }
-  function isFirst(sp) {
-    const b = firstFinders()[sp];
-    return !b || b.id === uid || !db;
+  function isFirst(cat, sp) {
+    if (!db) return false;
+    const b = firstFinders()[cat + "|" + sp];
+    return !b || b.id === uid;
+  }
+  function streakOf(days) {
+    const played = new Set(Object.entries(days || {}).filter(([, d]) => d && (Array.isArray(d.rounds) ? d.phase !== "start" : (d.found || []).length || d.pts)).map(([k]) => k));
+    const day = new Date(today + "T12:00");
+    if (!played.has(today)) day.setDate(day.getDate() - 1);   // today not played yet: streak still alive from yesterday
+    let n = 0;
+    while (played.has(dateStr(day))) { n++; day.setDate(day.getDate() - 1); }
+    return n;
   }
 
   function renderLeaderboard() {
@@ -621,13 +851,17 @@
       $("lbAll").innerHTML = "";
       return;
     }
-    const firsts = firstFinders();
     const firstCount = {};
-    for (const b of Object.values(firsts)) firstCount[b.id] = (firstCount[b.id] || 0) + 1;
-    const rows = Object.entries(scoreDocs).map(([id, d]) => {
-      const day = (d.days || {})[today];
-      const allPts = Object.values(d.days || {}).reduce((n, x) => n + (Number(x && x.pts) || 0), 0);
-      return { id, name: String(d.name || "someone").slice(0, 30), day, allPts, firsts: firstCount[id] || 0 };
+    for (const b of Object.values(firstFinders())) firstCount[b.id] = (firstCount[b.id] || 0) + 1;
+    const rows = Object.entries(scoreDocs).map(([id, doc]) => {
+      const days = { ...(doc.days || {}) };
+      if (id === uid) days[today] = flight;
+      const d = days[today];
+      const todayAlt = d && Array.isArray(d.rounds) ? altitudeOf(d, today) : 0;
+      const finds = d && Array.isArray(d.rounds) ? d.rounds.reduce((n, r) => n + r.found.length, 0) : 0;
+      const allAlt = Object.entries(days).reduce((n, [date, x]) => n + (x && Array.isArray(x.rounds) ? altitudeOf(x, date) : (Number(x && x.pts) || 0)), 0);
+      return { id, name: String(doc.name || "someone").slice(0, 30), playing: d && Array.isArray(d.rounds) && d.phase !== "start",
+               done: d && d.phase === "done", todayAlt, finds, allAlt, firsts: firstCount[id] || 0, streak: streakOf(days) };
     });
     const list = (el, items, line) => {
       el.innerHTML = "";
@@ -637,14 +871,13 @@
         if (r.id === uid) li.className = "me";
         const n = document.createElement("span"); n.className = "n"; n.textContent = r.name;
         const v = document.createElement("span"); v.className = "v"; v.textContent = line(r);
-        li.append(n, v);
-        el.append(li);
+        li.append(n, v); el.append(li);
       }
     };
-    list($("lbToday"), rows.filter(r => r.day && (r.day.found || []).length).sort((a, b) => b.day.pts - a.day.pts || b.firsts - a.firsts),
-      r => `${r.day.pts} pts · ${(r.day.found || []).length}/${r.day.total}${r.firsts ? " · " + "🥇".repeat(Math.min(r.firsts, 5)) : ""}${r.day.gaveUp ? " · 🏳️" : ""}`);
-    list($("lbAll"), rows.filter(r => r.allPts > 0).sort((a, b) => b.allPts - a.allPts),
-      r => `${r.allPts} pts · ${((n) => n + (n === 1 ? " day" : " days"))(Object.keys(scoreDocs[r.id].days || {}).length)}`);
+    list($("lbToday"), rows.filter(r => r.playing).sort((a, b) => b.todayAlt - a.todayAlt || b.firsts - a.firsts),
+      r => `${r.todayAlt} m · ${r.finds} found${r.firsts ? " · " + "🥇".repeat(Math.min(r.firsts, 5)) : ""}${r.done ? "" : " · ✈️ flying"}`);
+    list($("lbAll"), rows.filter(r => r.allAlt > 0).sort((a, b) => b.allAlt - a.allAlt),
+      r => `${r.allAlt} m${r.streak > 1 ? " · 🔥" + r.streak : ""}`);
   }
 
   // ===== Owner tools: custom questions =====
@@ -664,7 +897,7 @@
         del.onclick = () => saveQuestions(customQs.filter(x => x !== q));
         li.append(del);
       }
-      if (q === currentQ()) li.className = "me";
+      if (flight.rounds.some(r => r.cat === q.cat && r.q === q.q)) li.className = "me";
       $("qList").append(li);
     }
   }
@@ -682,17 +915,26 @@
   function renderAll() { renderGame(); renderLeaderboard(); renderBoard(); renderOwnerTools(); }
 
   // ===== Events =====
-  $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today"; if (game.found.length || game.gaveUp) pushScore(); });
+  $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today · 🔥 = days in a row"; if (flight.phase !== "start") pushScore(); });
+  $("takeOff").onclick = takeOff;
   $("guessBtn").onclick = guess;
   $("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
-  $("giveUp").onclick = () => { game.gaveUp = true; saveGame(); feedback("revealed. there's always tomorrow."); renderGame(); };
+  $("skip").onclick = endRound;
+  $("nextBtn").onclick = nextRound;
   $("share").onclick = async () => {
-    const all = answers();
-    const text = `PRAKRILLION #${dayNum} · ${all.filter(a => gotIt(a.sp)).length}/${all.length} · ${scoreOf(game.found, all)} pts\n` +
-      all.map(a => gotIt(a.sp) ? EMOJI[a.tier] : "⬛").join("");
-    try { await navigator.clipboard.writeText(text); feedback("copied! paste it in the group chat."); }
-    catch { feedback(text); }
+    const alt = altitudeOf(flight, today);
+    const text = `PRAKRILLION flight #${dayNum} 🕊️ ${alt} m (${milestone(alt)})\n` +
+      flight.rounds.map(r => {
+        const marks = answersFor(r.cat).map(a => r.found.some(f => f.sp === a.sp) ? EMOJI[rarity(today, r.cat, a.sp).tier] : "⬛");
+        if (!marks.length) return "–";
+        return marks.length > 8 ? marks.filter(m => m !== "⬛").join("") + ` (${r.found.length})` : marks.join("");
+      }).join("\n");
+    try { await navigator.clipboard.writeText(text); $("shareMsg").textContent = "copied! paste it in the group chat."; }
+    catch { $("shareMsg").textContent = text; }
   };
+  $("howBtn").onclick = () => { $("how").hidden = false; };
+  $("howClose").onclick = () => { $("how").hidden = true; local.set("prakrillion-seen-how", true); };
+  if (!local.get("prakrillion-seen-how")) $("how").hidden = false;
   $("make").onclick = () => make();
   $("word").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
   $("custom").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
@@ -752,13 +994,11 @@
         if (!snap.metadata.fromCache && !scoresLoaded) {
           scoresLoaded = true;
           // pick up today's progress from another device
-          const mineToday = uid && scoreDocs[uid] && scoreDocs[uid].days && scoreDocs[uid].days[today];
-          if (mineToday) {
-            for (const f of mineToday.found || []) if (f && f.sp && !gotIt(f.sp)) game.found.push(f);
-            game.gaveUp = game.gaveUp || !!mineToday.gaveUp;
-            local.set(saveKey, game);
-          }
-          if (game.found.length || game.gaveUp) pushScore();
+          const remote = uid && dayOf(scoreDocs[uid], today);
+          if (remote && progress(normFlight(JSON.parse(JSON.stringify(remote)))) > progress(flight)) {
+            flight = normFlight(JSON.parse(JSON.stringify(remote)));
+            local.set(saveKey, flight);
+          } else if (flight.phase !== "start") pushScore();
         }
         renderAll();
       }, lost);
