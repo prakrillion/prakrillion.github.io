@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAKRILLION</title>
-<meta name="claude:search" content="A shared joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Deep Cut, Schooler or Too Clever on a neon three-column tier board. Similar to a word-game generator and tier list.">
+<meta name="claude:search" content="A shared joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
 <style>
   :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,12 +59,14 @@
   .recipe { margin-top: 8px; opacity: .7; }
   .rate { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .rate button { border: 2px solid currentColor; background: transparent; }
+  .t-common { color: #d6d6e6; }
+  .t-rare   { color: #b77bff; }
   .t-deep   { color: var(--zap); }
   .t-school { color: var(--gold); }
   .t-clever { color: var(--hot); }
   .hint { margin-top: 14px; font-size: .8rem; opacity: .5; text-align: center; }
 
-  .board { margin-top: 40px; width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .board { margin-top: 40px; width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
   .col { border-radius: 20px; padding: 18px; background: #ffffff08; border: 2px solid currentColor; min-height: 200px; }
   .col h2 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.5rem; }
   .col .desc { color: #fff; opacity: .6; font-size: .85rem; margin: 4px 0 14px; }
@@ -100,6 +102,8 @@
       <div class="stim" id="stim">pra</div>
       <div class="recipe" id="recipe">type something. it becomes pra.</div>
       <div class="rate" id="rate" hidden>
+        <button class="t-common" data-tier="common">⚪ Common</button>
+        <button class="t-rare" data-tier="rare">💎 Rare</button>
         <button class="t-deep" data-tier="deep">🕳️ Deep Cut</button>
         <button class="t-school" data-tier="school">🎒 Schooler</button>
         <button class="t-clever" data-tier="clever">🧠 Too Clever</button>
@@ -114,6 +118,8 @@
 <script>
 {
   const TIERS = {
+    common: { name: "⚪ Common",     cls: "t-common", desc: "everyday pra. you'll hear it daily." },
+    rare:   { name: "💎 Rare",       cls: "t-rare",   desc: "doesn't come out often. cherish it." },
     deep:   { name: "🕳️ Deep Cut",   cls: "t-deep",   desc: "obscure. only real ones get it." },
     school: { name: "🎒 Schooler",   cls: "t-school", desc: "friend-group lore. you had to be there." },
     clever: { name: "🧠 Too Clever", cls: "t-clever", desc: "genuinely too smart for its own good." },
@@ -221,7 +227,7 @@
         text.className = "grow";
         text.innerHTML = `<div class="w"></div><div class="r"></div>`;
         text.querySelector(".w").textContent = s.stim;
-        text.querySelector(".r").textContent = s.recipe + (s.by ? " · by " + s.by : "");
+        text.querySelector(".r").textContent = [s.recipe, s.by && "by " + s.by].filter(Boolean).join(" · ");
         card.append(text);
         if (db ? isOwner : !readOnly) {
           const del = document.createElement("button");

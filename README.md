@@ -4,6 +4,8 @@ A krillion stims. Everything is pra.
 
 Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Then rank the stim:
 
+- ⚪ **Common**: everyday pra. You'll hear it daily.
+- 💎 **Rare**: doesn't come out often. Cherish it.
 - 🕳️ **Deep Cut**: obscure. Only real ones get it.
 - 🎒 **Schooler**: friend-group lore. You had to be there.
 - 🧠 **Too Clever**: genuinely too smart for its own good.
@@ -25,7 +27,7 @@ When you open it locally, the board saves to your own browser only. The shared b
 
 Where things are in `index.html`:
 - `praify()`: the pra rule
-- `TIERS`: the three tiers (names, emoji, descriptions)
+- `TIERS`: the tiers (names, emoji, descriptions)
 - `RANDOM_WORDS`: what the 🎲 button picks from
 - The `<style>` block: all the neon
 
