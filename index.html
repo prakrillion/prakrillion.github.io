@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAKRILLION</title>
-<meta name="claude:search" content="A shared joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
+<meta name="claude:search" content="A daily question-of-the-day guessing game and shared joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
 <style>
   :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,7 +68,7 @@
   .t-clever { color: var(--hot); }
   .hint { margin-top: 14px; font-size: .8rem; opacity: .5; text-align: center; }
 
-  .board { margin-top: 40px; width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+  .board { width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
   .col { border-radius: 20px; padding: 18px; background: #ffffff08; border: 2px solid currentColor; min-height: 200px; }
   .col h2 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.5rem; }
   .col .desc { color: #fff; opacity: .6; font-size: .85rem; margin: 4px 0 14px; }
@@ -81,12 +81,53 @@
   .card .grow { flex: 1; }
   .card button { padding: 4px 8px; font-size: .8rem; background: transparent; opacity: .4; }
   .card button:hover { opacity: 1; background: #ffffff1a; }
+  .qotd {
+    margin-top: 36px; width: 100%; max-width: 760px; text-align: center;
+    border: 3px solid #ffd23f; border-radius: 22px; padding: 24px;
+    background: linear-gradient(160deg, #ffd23f14, #ff2e8810); box-shadow: 0 0 36px #ffd23f44;
+  }
+  .qnum { font-size: .8rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #ffd23f; }
+  .qtext { font-family: "Arial Black", Impact, sans-serif; font-size: clamp(1.5rem, 5vw, 2.3rem); line-height: 1.1; margin: 8px 0 18px; }
+  .qmeta { margin: 14px 0 10px; font-weight: 700; }
+  .qmeta b { color: #ffd23f; font-size: 1.3rem; }
+  .feedback { min-height: 1.6em; margin-top: 10px; font-weight: 700; }
+  .feedback.pop { animation: pop .3s cubic-bezier(.2, 1.6, .4, 1); }
+  .slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .slot {
+    border: 2px solid currentColor; border-radius: 999px; padding: 6px 14px; font-weight: 900;
+    background: #00000055; min-width: 64px;
+  }
+  .slot.locked { opacity: .45; border-style: dashed; }
+  .slot.missed { opacity: .6; text-decoration: line-through; }
+  .slot small { font-weight: 600; opacity: .7; margin-left: 6px; }
+  .qbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  details.spoil { margin-top: 40px; width: 100%; max-width: 1100px; }
+  details.spoil summary {
+    cursor: pointer; text-align: center; font-weight: 800; padding: 14px; border-radius: 14px; background: #ffffff10;
+  }
+  details.spoil .board { margin-top: 18px; }
   .empty { color: #fff; opacity: .35; font-size: .9rem; font-style: italic; }
 </style>
 </head>
 <body>
   <h1>PRAKRILLION</h1>
   <div class="sub">a krillion stims · everything is pra</div>
+
+  <section class="qotd" id="qotd">
+    <div class="qnum" id="qnum">question of the day</div>
+    <div class="qtext" id="qtext">loading…</div>
+    <div class="row">
+      <input id="guess" placeholder="type a stim…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="main" id="guessBtn">GUESS</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="qmeta">found <b id="found">0</b> of <span id="total">0</span> · <b id="score">0</b> pts</div>
+    <div class="slots" id="slots"></div>
+    <div class="qbtns">
+      <button id="giveUp">give up &amp; reveal</button>
+      <button id="share">copy my result</button>
+    </div>
+  </section>
 
   <section class="maker">
     <div class="row">
@@ -96,6 +137,7 @@
     </div>
     <div class="row" style="margin-top:10px">
       <input id="name" placeholder="your name (shows on your stims)" maxlength="30" autocomplete="off" style="font-size:.95rem;padding:10px 14px;flex:0 1 260px">
+    </div>
     <div class="row" style="margin-top:10px">
       <input id="custom" placeholder="or write the stim yourself if the rule gets it wrong (optional)" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
     </div>
@@ -116,7 +158,10 @@
     <div class="hint">Enter = pra it · rule: swap the first consonants for "pr" (car → prar, yash → prash, saka → praka)</div>
   </section>
 
-  <section class="board" id="board"></section>
+  <details class="spoil">
+    <summary>📖 the full prakrillion · every stim (spoilers for today's question)</summary>
+    <section class="board" id="board"></section>
+  </details>
 
 <script>
 {
@@ -216,6 +261,7 @@
   }
 
   function render() {
+    if (typeof renderGame === "function") renderGame();
     $("board").innerHTML = "";
     const sorted = stims.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
     for (const [key, t] of Object.entries(TIERS)) {
@@ -244,6 +290,130 @@
       $("board").append(col);
     }
   }
+
+  // ===== Question of the day (Krillion style) =====
+  // answers: stims from the board. "*" = every stim on the board.
+  const QUESTIONS = [
+    { q: "Name a pra'd mood",                      a: ["prangry", "prahangry", "pragrumpy", "prabusy"] },
+    { q: "Name a pra'd place to eat or shop",      a: ["praderjoes", "prafeway", "praladdins", "prall-a-chicken"] },
+    { q: "Name one of Santa's pra'd reindeer",     a: ["prablitzen", "prudolph"] },
+    { q: "Name a pra'd person",                    a: ["prash", "praisha", "prax", "pramy", "pranav", "pra nav", "praka", "prakaaa", "pram darnold"] },
+    { q: "Name a stim from the pab family",        a: ["pab", "pabber", "pabba", "pabtub"] },
+    { q: "Name a pra'd spot in the apartment",     a: ["prathroom", "prabed", "pabtub"] },
+    { q: "Name a pra'd athlete",                   a: ["praka", "prakaaa", "pram darnold"] },
+    { q: "Name any stim. Any at all.",             a: "*" },
+  ];
+  const STRICT = new Set(["prakaaa"]);            // these must be typed exactly, no typo help
+  const POINTS = { common: 1, school: 2, rare: 3, deep: 5, clever: 5, krill: 10 };
+  const COLORS = { common: "#d6d6e6", rare: "#b77bff", krill: "#ffd23f", deep: "#00f0ff", school: "#ffb800", clever: "#ff2e88" };
+  const EMOJI  = { common: "⚪", rare: "💎", krill: "🦐", deep: "🕳️", school: "🎒", clever: "🧠" };
+
+  const key = t => t.toLowerCase().replace(/[^a-z]/g, "");
+  const spaced = t => t.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  function lev(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++)
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const dayNum = Math.round((new Date(today + "T12:00") - new Date("2026-12-11T12:00")) / 864e5) + 1;
+  const Q = QUESTIONS[((dayNum - 1) % QUESTIONS.length + QUESTIONS.length) % QUESTIONS.length];
+  const saveKey = "prakrillion-qotd-" + today;
+  const game = local.get(saveKey) || { found: [], gaveUp: false };
+
+  function answers() {
+    const list = Q.a === "*" ? stims.map(s => s.stim) : Q.a;
+    const seen = new Set(), out = [];
+    for (const stim of list) {
+      const sp = spaced(stim);
+      if (seen.has(sp)) continue;
+      seen.add(sp);
+      const onBoard = stims.find(s => spaced(s.stim) === sp);
+      out.push({ stim, sp, k: key(stim), tier: onBoard ? onBoard.tier : "common", strict: STRICT.has(key(stim)) });
+    }
+    return out;
+  }
+
+  function feedback(text, color) {
+    const f = $("feedback");
+    f.textContent = text; f.style.color = color || "";
+    f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop");
+  }
+
+  function guess() {
+    const raw = $("guess").value;
+    const g = key(raw), gs = spaced(raw);
+    if (!g) return;
+    $("guess").value = "";
+    if (game.gaveUp) return feedback("you already gave up today. come back tomorrow.");
+    const all = answers();
+    const open = all.filter(a => !game.found.includes(a.sp));
+    if (all.some(a => game.found.includes(a.sp) && (a.sp === gs || (a.k === g && !open.some(o => o.k === g)))))
+      return feedback("already got that one.");
+    // 1) exact (spacing ignored, but an exact spacing match wins)
+    let hit = open.find(a => a.sp === gs) || open.find(a => a.k === g);
+    // 2) near a must-be-exact answer → no credit, nudge them
+    if (!hit) {
+      const near = all.find(a => a.strict && a.k !== g && lev(a.k, g) <= 2);
+      if (near) return feedback("so close… that one has to be spelled exactly 👀", "#ffd23f");
+    }
+    // 3) a little autocorrect: one typo, only on answers 5+ letters long
+    if (!hit) hit = open.find(a => !a.strict && a.k.length >= 5 && lev(a.k, g) <= 1);
+    if (hit) {
+      game.found.push(hit.sp); local.set(saveKey, game);
+      const fixed = hit.k !== g ? ` (autocorrected to ${hit.stim})` : "";
+      feedback(`${EMOJI[hit.tier]} ${hit.stim}! +${POINTS[hit.tier]}${fixed}`, COLORS[hit.tier]);
+    } else if (stims.some(s => key(s.stim) === g)) {
+      feedback("real stim, wrong question 🤔");
+    } else {
+      feedback("not in the prakrillion ❌", "#ff6b6b");
+    }
+    renderGame();
+  }
+
+  function renderGame() {
+    const all = answers();
+    const found = all.filter(a => game.found.includes(a.sp));
+    const score = found.reduce((n, a) => n + (POINTS[a.tier] || 1), 0);
+    $("qnum").textContent = `question of the day #${dayNum}`;
+    $("qtext").textContent = Q.q;
+    $("found").textContent = found.length;
+    $("total").textContent = all.length;
+    $("score").textContent = score;
+    $("slots").innerHTML = "";
+    for (const a of all) {
+      const got = game.found.includes(a.sp);
+      const el = document.createElement("span");
+      el.className = "slot " + (TIERS[a.tier] ? TIERS[a.tier].cls : "t-common") + (got ? "" : game.gaveUp ? " missed" : " locked");
+      el.textContent = got || game.gaveUp ? a.stim : "? ? ?";
+      const sm = document.createElement("small");
+      sm.textContent = got || game.gaveUp ? "+" + (POINTS[a.tier] || 1) : EMOJI[a.tier] || "";
+      el.append(sm);
+      $("slots").append(el);
+    }
+    $("guess").disabled = game.gaveUp || (all.length > 0 && found.length === all.length);
+    if (all.length && found.length === all.length && !game.gaveUp) feedback("🦐 you found them all. one in a prakrillion.", "#ffd23f");
+  }
+
+  $("guessBtn").onclick = guess;
+  $("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
+  $("giveUp").onclick = () => { game.gaveUp = true; local.set(saveKey, game); feedback("revealed. there's always tomorrow."); renderGame(); };
+  $("share").onclick = async () => {
+    const all = answers();
+    const found = all.filter(a => game.found.includes(a.sp));
+    const score = found.reduce((n, a) => n + (POINTS[a.tier] || 1), 0);
+    const text = `PRAKRILLION #${dayNum} · ${found.length}/${all.length} · ${score} pts\n` +
+      all.map(a => game.found.includes(a.sp) ? EMOJI[a.tier] : "⬛").join("");
+    try { await navigator.clipboard.writeText(text); feedback("copied! paste it in the group chat."); }
+    catch { feedback(text); }
+  };
 
   $("make").onclick = () => make();
   $("word").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
