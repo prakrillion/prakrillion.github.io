@@ -6,7 +6,7 @@ Type any word or name and it gets pra'd: the first consonants are swapped for "p
 
 - ⚪ **Common**: everyday pra. You'll hear it daily.
 - 💎 **Rare**: doesn't come out often. Cherish it.
-- 🦐 **One in a Krillion**: legendary. You'll tell your kids about this one.
+- 🦐 **One in a Prakrillion**: legendary. You'll tell your kids about this one.
 - 🕳️ **Deep Cut**: obscure. Only real ones get it.
 - 🎒 **Schooler**: friend-group lore. You had to be there.
 - 🧠 **Too Clever**: genuinely too smart for its own good.
