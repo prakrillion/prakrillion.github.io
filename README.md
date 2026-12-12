@@ -2,9 +2,9 @@
 
 A krillion stims. Everything is pra.
 
-Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Every day there's a **question of the day**: type stims that fit it, Krillion-style. Small typos get autocorrected (one letter off, on stims 5+ letters long), except a few that must be exact (prakaaa needs all 3 a's). Rarer stims are worth more points.
+Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Every day there's a **question of the day**: type stims that fit it, Krillion-style. Small typos get autocorrected (one letter off, on stims 5+ letters long), except a few that must be exact (prakaaa needs all 3 a's). Rarer stims are worth more points, and there's a shared daily and all-time leaderboard (🥇 for finding a stim before anyone else).
 
-You can also make new stims and rank them:
+You can also make new stims, tag them (#mood, #food, #person…) so they show up in matching questions, and rank them:
 
 - ⚪ **Common**: everyday pra. You'll hear it daily.
 - 💎 **Rare**: doesn't come out often. Cherish it.
@@ -31,7 +31,7 @@ When you open it locally, the board saves to your own browser only. The shared b
 Where things are in `index.html`:
 - `praify()`: the pra rule
 - `TIERS`: the tiers (names, emoji, descriptions)
-- `QUESTIONS`: the question of the day list (one per day, loops). `"*"` means every stim on the board
+- `BUILTIN_QUESTIONS`: the question of the day list (one per day, loops). Each question pulls every stim tagged with its `cat`; `"*"` means every stim. Max can also add questions from the ⚙️ owner tools on the live site
 - `STRICT`: stims that must be typed exactly (no typo help), like prakaaa
 - `RANDOM_WORDS`: what the 🎲 button picks from
 - The `<style>` block: all the neon

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAKRILLION</title>
-<meta name="claude:search" content="A daily question-of-the-day guessing game and shared joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
+<meta name="claude:search" content="A daily question-of-the-day guessing game with a shared leaderboard and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
 <style>
   :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -107,6 +107,27 @@
   }
   details.spoil .board { margin-top: 18px; }
   .empty { color: #fff; opacity: .35; font-size: .9rem; font-style: italic; }
+  .lb {
+    margin-top: 24px; width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+  }
+  .lb .hint { grid-column: 1 / -1; margin-top: 0; }
+  .lbcol { border-radius: 18px; padding: 16px 18px; background: #ffffff0a; border: 2px solid #ffffff22; }
+  .lbcol h3 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.1rem; margin-bottom: 8px; }
+  .lbcol ol { padding-left: 22px; }
+  .lbcol li { padding: 5px 0; display: flex; justify-content: space-between; gap: 10px; }
+  .lbcol li::marker { color: #ffd23f; font-weight: 900; }
+  .lbcol li .n { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lbcol li .v { opacity: .8; font-size: .9rem; white-space: nowrap; }
+  .lbcol li.me .n, #qList li.me { color: var(--lime); }
+  .lbcol li.empty { display: list-item; list-style: none; margin-left: -22px; }
+  .taglabel { margin-top: 16px; font-size: .85rem; opacity: .7; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+  .chip { padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #ffffff12; border: 1px solid #ffffff33; }
+  .chip.on { background: var(--lime); color: var(--bg); border-color: var(--lime); }
+  .otools { margin-top: 14px; padding: 18px; border-radius: 18px; background: #ffffff08; }
+  #qList { margin-top: 14px; padding-left: 22px; }
+  #qList li { padding: 6px 0; }
+  #qList button { margin-left: 8px; padding: 2px 8px; font-size: .8rem; }
 </style>
 </head>
 <body>
@@ -117,6 +138,9 @@
     <div class="qnum" id="qnum">question of the day</div>
     <div class="qtext" id="qtext">loading…</div>
     <div class="row">
+      <input id="name" placeholder="your name (for the leaderboard)" maxlength="30" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
+    </div>
+    <div class="row" style="margin-top:10px">
       <input id="guess" placeholder="type a stim…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="main" id="guessBtn">GUESS</button>
     </div>
@@ -129,14 +153,23 @@
     </div>
   </section>
 
+  <section class="lb">
+    <div class="lbcol">
+      <h3>🏆 today</h3>
+      <ol id="lbToday"><li class="empty">nobody yet. be first.</li></ol>
+    </div>
+    <div class="lbcol">
+      <h3>📈 all time</h3>
+      <ol id="lbAll"><li class="empty">nobody yet.</li></ol>
+    </div>
+    <div class="hint" id="lbNote">🥇 = found a stim before anyone else today</div>
+  </section>
+
   <section class="maker">
     <div class="row">
       <input id="word" placeholder="type a word or name… (car, yash, saka)" autocomplete="off">
       <button class="main" id="make">PRA IT</button>
       <button id="random" title="random word">🎲</button>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <input id="name" placeholder="your name (shows on your stims)" maxlength="30" autocomplete="off" style="font-size:.95rem;padding:10px 14px;flex:0 1 260px">
     </div>
     <div class="row" style="margin-top:10px">
       <input id="custom" placeholder="or write the stim yourself if the rule gets it wrong (optional)" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
@@ -145,6 +178,13 @@
     <div class="result" id="result">
       <div class="stim" id="stim">pra</div>
       <div class="recipe" id="recipe">type something. it becomes pra.</div>
+      <div id="tagBox" hidden>
+        <div class="taglabel">tag it so it shows up in questions (pick any):</div>
+        <div class="tags" id="tagChips"></div>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          <input id="newTag" placeholder="+ new tag" maxlength="20" autocomplete="off" style="font-size:.9rem;padding:8px 12px;flex:0 1 200px;min-width:120px">
+        </div>
+      </div>
       <div class="rate" id="rate" hidden>
         <button class="t-common" data-tier="common">⚪ Common</button>
         <button class="t-rare" data-tier="rare">💎 Rare</button>
@@ -163,6 +203,20 @@
     <section class="board" id="board"></section>
   </details>
 
+  <details class="spoil" id="ownerTools" hidden>
+    <summary>⚙️ owner tools · questions</summary>
+    <div class="otools">
+      <p class="hint" style="opacity:.8">Questions rotate one per day. Each one pulls every stim with its tag. New questions join the rotation tomorrow.</p>
+      <div class="row">
+        <input id="qNew" placeholder="question, e.g. Name a pra'd snack" maxlength="80" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
+        <input id="qCat" placeholder="tag, e.g. snack" maxlength="20" list="catList" autocomplete="off" style="font-size:.95rem;padding:10px 14px;flex:0 1 160px;min-width:120px">
+        <button class="main" id="qAdd">ADD</button>
+      </div>
+      <datalist id="catList"></datalist>
+      <ol id="qList"></ol>
+    </div>
+  </details>
+
 <script>
 {
   const TIERS = {
@@ -174,142 +228,40 @@
     clever: { name: "🧠 Too Clever", cls: "t-clever", desc: "genuinely too smart for its own good." },
   };
   const SEED = [
-    { id: "seed-prar",  stim: "prar",  recipe: "pra + car",         tier: "deep",   at: 1 },
-    { id: "seed-prash", stim: "prash", recipe: "pra + yash",        tier: "school", at: 2 },
-    { id: "seed-praka", stim: "praka", recipe: "pra + bukayo saka", tier: "clever", at: 3 },
+    { id: "seed-prar",  stim: "prar",  recipe: "pra + car",         tier: "deep",   cats: [],                   at: 1 },
+    { id: "seed-prash", stim: "prash", recipe: "pra + yash",        tier: "school", cats: ["person"],           at: 2 },
+    { id: "seed-praka", stim: "praka", recipe: "pra + bukayo saka", tier: "clever", cats: ["person", "athlete"], at: 3 },
   ];
   const RANDOM_WORDS = [
     "car", "taco", "salad", "monday", "lebron", "tesla", "laptop", "nap", "gym", "pizza", "calc", "midterm",
     "drake", "messi", "lab", "coffee", "bus", "dorm", "rizz", "sushi", "vegas", "chipotle", "netflix", "goat",
   ];
 
+  // ===== Questions: each pulls every stim tagged with its `cat`. "*" = every stim. =====
+  const START = "2026-12-11";
+  const BUILTIN_QUESTIONS = [
+    { q: "Name a pra'd mood",                  cat: "mood" },
+    { q: "Name a pra'd place to eat or shop",  cat: "food" },
+    { q: "Name one of Santa's pra'd reindeer", cat: "reindeer" },
+    { q: "Name a pra'd person",                cat: "person" },
+    { q: "Name a stim from the pab family",    cat: "pab" },
+    { q: "Name a pra'd spot in the apartment", cat: "apartment" },
+    { q: "Name a pra'd athlete",               cat: "athlete" },
+    { q: "Name any stim. Any at all.",         cat: "*" },
+  ];
+  const STRICT = new Set(["prakaaa"]);            // must be typed exactly, no typo help
+  const POINTS = { common: 1, school: 2, rare: 3, deep: 5, clever: 5, krill: 10 };
+  const COLORS = { common: "#d6d6e6", rare: "#b77bff", krill: "#ffd23f", deep: "#00f0ff", school: "#ffb800", clever: "#ff2e88" };
+  const EMOJI  = { common: "⚪", rare: "💎", krill: "🦐", deep: "🕳️", school: "🎒", clever: "🧠" };
+
   const $ = id => document.getElementById(id);
   const local = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-
-  // stims: array of {id, stim, recipe, tier, by, at}. Shared db when available, else this browser.
-  let stims = local.get("prakrillion-v2") || SEED.slice();
-  let db = null, readOnly = false, isOwner = false, uid = null, loaded = false;
-  let docs = {}; // stimsby/<person> -> items[]
-  $("name").value = local.get("prakrillion-name") || "";
-  $("name").addEventListener("change", () => local.set("prakrillion-name", $("name").value.trim()));
-
-  function setStatus(t) { $("status").textContent = t; }
-
-  // The pra rule: drop the leading consonants, glue on "pr".
-  function praify(word) {
-    const w = word.trim().toLowerCase().split(/\s+/).pop();
-    if (!w) return "";
-    if (w.startsWith("pr")) return w;
-    const m = w.match(/^[^aeiou]*(?=[aeiou])/);
-    const rest = m ? w.slice(m[0].length) : w;
-    return "pr" + (/^[aeiou]/.test(rest) ? rest : "a" + rest);
-  }
-  window.praify = praify;
-
-  let current = null;
-  function make(word) {
-    word = (word ?? $("word").value).trim();
-    if (!word) return;
-    const custom = $("custom").value.trim().toLowerCase();
-    current = { stim: custom || praify(word), recipe: "pra + " + word.toLowerCase() };
-    $("stim").textContent = current.stim;
-    $("recipe").textContent = current.recipe;
-    $("rate").hidden = readOnly;
-    if (readOnly) $("recipe").textContent += " · you can view but not add here";
-    const s = $("stim"); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop");
-  }
-
-  async function rate(tier) {
-    if (!current) return;
-    const item = { ...current, tier, by: $("name").value.trim().slice(0, 30), at: Date.now() };
-    current = null;
-    $("rate").hidden = true;
-    $("recipe").textContent = "ranked. next.";
-    $("word").value = ""; $("custom").value = ""; $("word").focus();
-    if (db) {
-      if (!loaded || !uid) { setStatus("still loading the shared board — try again in a sec."); return; }
-      try {
-        const mine = (docs[uid] || []).concat({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...item });
-        await db.collection("stimsby").doc(uid).set({ items: mine });
-      }
-      catch (e) {
-        if (e && e.code === "invalid_argument") { readOnly = true; setStatus("you can view this board, but the owner hasn't given you permission to add."); }
-        else setStatus("couldn't save that one — try again.");
-      }
-    } else {
-      stims.unshift({ id: "l" + Date.now(), ...item });
-      local.set("prakrillion-v2", stims);
-      render();
-    }
-  }
-
-  async function remove(s) {
-    if (db) {
-      try {
-        const left = (docs[s.owner] || []).filter(x => x.id !== s.id);
-        await db.collection("stimsby").doc(s.owner).set({ items: left });
-      }
-      catch { setStatus("couldn't remove that one."); }
-    } else {
-      stims = stims.filter(x => x !== s);
-      local.set("prakrillion-v2", stims);
-      render();
-    }
-  }
-
-  function render() {
-    if (typeof renderGame === "function") renderGame();
-    $("board").innerHTML = "";
-    const sorted = stims.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
-    for (const [key, t] of Object.entries(TIERS)) {
-      const col = document.createElement("div");
-      col.className = "col " + t.cls;
-      col.innerHTML = `<h2>${t.name}</h2><div class="desc">${t.desc}</div>`;
-      const list = sorted.filter(s => s.tier === key);
-      if (!list.length) col.innerHTML += `<div class="empty">nothing yet</div>`;
-      list.forEach(s => {
-        const card = document.createElement("div");
-        card.className = "card";
-        const text = document.createElement("div");
-        text.className = "grow";
-        text.innerHTML = `<div class="w"></div><div class="r"></div>`;
-        text.querySelector(".w").textContent = s.stim;
-        text.querySelector(".r").textContent = [s.recipe, s.by && "by " + s.by].filter(Boolean).join(" · ");
-        card.append(text);
-        if (db ? isOwner : !readOnly) {
-          const del = document.createElement("button");
-          del.textContent = "✕"; del.title = "remove";
-          del.onclick = () => remove(s);
-          card.append(del);
-        }
-        col.append(card);
-      });
-      $("board").append(col);
-    }
-  }
-
-  // ===== Question of the day (Krillion style) =====
-  // answers: stims from the board. "*" = every stim on the board.
-  const QUESTIONS = [
-    { q: "Name a pra'd mood",                      a: ["prangry", "prahangry", "pragrumpy", "prabusy"] },
-    { q: "Name a pra'd place to eat or shop",      a: ["praderjoes", "prafeway", "praladdins", "prall-a-chicken"] },
-    { q: "Name one of Santa's pra'd reindeer",     a: ["prablitzen", "prudolph"] },
-    { q: "Name a pra'd person",                    a: ["prash", "praisha", "prax", "pramy", "pranav", "pra nav", "praka", "prakaaa", "pram darnold"] },
-    { q: "Name a stim from the pab family",        a: ["pab", "pabber", "pabba", "pabtub"] },
-    { q: "Name a pra'd spot in the apartment",     a: ["prathroom", "prabed", "pabtub"] },
-    { q: "Name a pra'd athlete",                   a: ["praka", "prakaaa", "pram darnold"] },
-    { q: "Name any stim. Any at all.",             a: "*" },
-  ];
-  const STRICT = new Set(["prakaaa"]);            // these must be typed exactly, no typo help
-  const POINTS = { common: 1, school: 2, rare: 3, deep: 5, clever: 5, krill: 10 };
-  const COLORS = { common: "#d6d6e6", rare: "#b77bff", krill: "#ffd23f", deep: "#00f0ff", school: "#ffb800", clever: "#ff2e88" };
-  const EMOJI  = { common: "⚪", rare: "💎", krill: "🦐", deep: "🕳️", school: "🎒", clever: "🧠" };
-
-  const key = t => t.toLowerCase().replace(/[^a-z]/g, "");
-  const spaced = t => t.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const key = t => String(t).toLowerCase().replace(/[^a-z]/g, "");
+  const spaced = t => String(t).toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const slug = t => String(t).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20);
   function lev(a, b) {
     if (Math.abs(a.length - b.length) > 2) return 9;
     let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -321,25 +273,165 @@
     }
     return prev[b.length];
   }
+  const dateStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = dateStr(new Date());
+  const dayNum = Math.round((new Date(today + "T12:00") - new Date(START + "T12:00")) / 864e5) + 1;
 
-  const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
-  const dayNum = Math.round((new Date(today + "T12:00") - new Date("2026-12-11T12:00")) / 864e5) + 1;
-  const Q = QUESTIONS[((dayNum - 1) % QUESTIONS.length + QUESTIONS.length) % QUESTIONS.length];
+  // ===== State =====
+  // stims: {id, stim, recipe, tier, cats, by, at, owner}
+  let stims = local.get("prakrillion-v2") || SEED.slice();
+  let customQs = [];                    // {q, cat, added} from config/questions (owner-managed)
+  let scoreDocs = {};                   // scores/<person> -> {name, days: {date: {found, gaveUp, pts, total}}}
+  let db = null, readOnly = false, isOwner = false, uid = null;
+  let stimsLoaded = false, qLoaded = false, scoresLoaded = false;
+  let docs = {};                        // stimsby/<person> -> items[]
+
+  $("name").value = local.get("prakrillion-name") || "";
+  function setStatus(t) { $("status").textContent = t; }
+
+  // ===== Stim maker =====
+  function praify(word) {
+    const w = word.trim().toLowerCase().split(/\s+/).pop();
+    if (!w) return "";
+    if (w.startsWith("pr")) return w;
+    const m = w.match(/^[^aeiou]*(?=[aeiou])/);
+    const rest = m ? w.slice(m[0].length) : w;
+    return "pr" + (/^[aeiou]/.test(rest) ? rest : "a" + rest);
+  }
+  window.praify = praify;
+
+  function knownCats() {
+    const set = new Set();
+    for (const q of BUILTIN_QUESTIONS.concat(customQs)) if (q.cat !== "*") set.add(q.cat);
+    for (const s of stims) for (const c of s.cats || []) set.add(c);
+    return [...set].sort();
+  }
+
+  let current = null, picked = new Set();
+  function renderChips() {
+    const cats = [...new Set(knownCats().concat([...picked]))];
+    $("tagChips").innerHTML = "";
+    for (const c of cats) {
+      const b = document.createElement("button");
+      b.className = "chip" + (picked.has(c) ? " on" : "");
+      b.textContent = "#" + c;
+      b.onclick = () => { picked.has(c) ? picked.delete(c) : picked.add(c); renderChips(); };
+      $("tagChips").append(b);
+    }
+  }
+
+  function make(word) {
+    word = (word ?? $("word").value).trim();
+    if (!word) return;
+    const custom = $("custom").value.trim().toLowerCase();
+    current = { stim: custom || praify(word), recipe: "pra + " + word.toLowerCase() };
+    picked = new Set();
+    $("stim").textContent = current.stim;
+    $("recipe").textContent = current.recipe;
+    $("rate").hidden = readOnly;
+    $("tagBox").hidden = readOnly;
+    if (readOnly) $("recipe").textContent += " · you can view but not add here";
+    renderChips();
+    const s = $("stim"); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop");
+  }
+
+  async function rate(tier) {
+    if (!current) return;
+    const item = { ...current, tier, cats: [...picked], by: $("name").value.trim().slice(0, 30), at: Date.now() };
+    current = null; picked = new Set();
+    $("rate").hidden = true; $("tagBox").hidden = true;
+    $("recipe").textContent = "ranked. next.";
+    $("word").value = ""; $("custom").value = ""; $("word").focus();
+    if (db) {
+      if (!stimsLoaded || !uid) { setStatus("still loading the shared board — try again in a sec."); return; }
+      try {
+        const mine = (docs[uid] || []).concat({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...item });
+        await db.collection("stimsby").doc(uid).set({ items: mine });
+      } catch (e) {
+        if (e && e.code === "invalid_argument") { readOnly = true; setStatus("you can view this board, but the owner hasn't given you permission to add."); }
+        else setStatus("couldn't save that one — try again.");
+      }
+    } else {
+      stims.unshift({ id: "l" + Date.now(), ...item });
+      local.set("prakrillion-v2", stims);
+      renderAll();
+    }
+  }
+
+  async function remove(s) {
+    if (db) {
+      try {
+        const left = (docs[s.owner] || []).filter(x => x.id !== s.id);
+        await db.collection("stimsby").doc(s.owner).set({ items: left });
+      } catch { setStatus("couldn't remove that one."); }
+    } else {
+      stims = stims.filter(x => x !== s);
+      local.set("prakrillion-v2", stims);
+      renderAll();
+    }
+  }
+
+  function renderBoard() {
+    $("board").innerHTML = "";
+    const sorted = stims.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    for (const [k, t] of Object.entries(TIERS)) {
+      const col = document.createElement("div");
+      col.className = "col " + t.cls;
+      col.innerHTML = `<h2>${t.name}</h2><div class="desc">${t.desc}</div>`;
+      const list = sorted.filter(s => s.tier === k);
+      if (!list.length) col.innerHTML += `<div class="empty">nothing yet</div>`;
+      for (const s of list) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const text = document.createElement("div");
+        text.className = "grow";
+        text.innerHTML = `<div class="w"></div><div class="r"></div>`;
+        text.querySelector(".w").textContent = s.stim;
+        text.querySelector(".r").textContent = [s.recipe, (s.cats || []).map(c => "#" + c).join(" "), s.by && "by " + s.by].filter(Boolean).join(" · ");
+        card.append(text);
+        if (db ? isOwner : !readOnly) {
+          const del = document.createElement("button");
+          del.textContent = "✕"; del.title = "remove";
+          del.onclick = () => remove(s);
+          card.append(del);
+        }
+        col.append(card);
+      }
+      $("board").append(col);
+    }
+  }
+
+  // ===== Question of the day =====
+  function questionList() {
+    // custom questions join the rotation the day after they're added, so today's never shifts
+    return BUILTIN_QUESTIONS.concat(customQs.filter(q => q.added < today));
+  }
+  function currentQ() {
+    const list = questionList();
+    return list[((dayNum - 1) % list.length + list.length) % list.length];
+  }
+
   const saveKey = "prakrillion-qotd-" + today;
-  const game = local.get(saveKey) || { found: [], gaveUp: false };
+  const game = (() => {
+    const g = local.get(saveKey) || { found: [], gaveUp: false };
+    g.found = (g.found || []).map(f => typeof f === "string" ? { sp: f, at: 0 } : f);  // older saves were plain strings
+    return g;
+  })();
+  const gotIt = sp => game.found.some(f => f.sp === sp);
 
   function answers() {
-    const list = Q.a === "*" ? stims.map(s => s.stim) : Q.a;
+    const Q = currentQ();
+    const list = Q.cat === "*" ? stims : stims.filter(s => (s.cats || []).includes(Q.cat));
     const seen = new Set(), out = [];
-    for (const stim of list) {
-      const sp = spaced(stim);
-      if (seen.has(sp)) continue;
+    for (const s of list) {
+      const sp = spaced(s.stim);
+      if (!sp || seen.has(sp)) continue;
       seen.add(sp);
-      const onBoard = stims.find(s => spaced(s.stim) === sp);
-      out.push({ stim, sp, k: key(stim), tier: onBoard ? onBoard.tier : "common", strict: STRICT.has(key(stim)) });
+      out.push({ stim: s.stim, sp, k: key(s.stim), tier: TIERS[s.tier] ? s.tier : "common", strict: STRICT.has(key(s.stim)) });
     }
     return out;
   }
+  const scoreOf = (found, all) => all.filter(a => found.some(f => f.sp === a.sp)).reduce((n, a) => n + POINTS[a.tier], 0);
 
   function feedback(text, color) {
     const f = $("feedback");
@@ -354,22 +446,22 @@
     $("guess").value = "";
     if (game.gaveUp) return feedback("you already gave up today. come back tomorrow.");
     const all = answers();
-    const open = all.filter(a => !game.found.includes(a.sp));
-    if (all.some(a => game.found.includes(a.sp) && (a.sp === gs || (a.k === g && !open.some(o => o.k === g)))))
+    const open = all.filter(a => !gotIt(a.sp));
+    if (all.some(a => gotIt(a.sp) && (a.sp === gs || (a.k === g && !open.some(o => o.k === g)))))
       return feedback("already got that one.");
     // 1) exact (spacing ignored, but an exact spacing match wins)
     let hit = open.find(a => a.sp === gs) || open.find(a => a.k === g);
     // 2) near a must-be-exact answer → no credit, nudge them
-    if (!hit) {
-      const near = all.find(a => a.strict && a.k !== g && lev(a.k, g) <= 2);
-      if (near) return feedback("so close… that one has to be spelled exactly 👀", "#ffd23f");
-    }
+    if (!hit && all.some(a => a.strict && a.k !== g && lev(a.k, g) <= 2))
+      return feedback("so close… that one has to be spelled exactly 👀", "#ffd23f");
     // 3) a little autocorrect: one typo, only on answers 5+ letters long
     if (!hit) hit = open.find(a => !a.strict && a.k.length >= 5 && lev(a.k, g) <= 1);
     if (hit) {
-      game.found.push(hit.sp); local.set(saveKey, game);
+      game.found.push({ sp: hit.sp, at: Date.now() });
+      saveGame();
       const fixed = hit.k !== g ? ` (autocorrected to ${hit.stim})` : "";
-      feedback(`${EMOJI[hit.tier]} ${hit.stim}! +${POINTS[hit.tier]}${fixed}`, COLORS[hit.tier]);
+      const first = isFirst(hit.sp) ? " 🥇 first today!" : "";
+      feedback(`${EMOJI[hit.tier]} ${hit.stim}! +${POINTS[hit.tier]}${fixed}${first}`, COLORS[hit.tier]);
     } else if (stims.some(s => key(s.stim) === g)) {
       feedback("real stim, wrong question 🤔");
     } else {
@@ -379,55 +471,165 @@
   }
 
   function renderGame() {
-    const all = answers();
-    const found = all.filter(a => game.found.includes(a.sp));
-    const score = found.reduce((n, a) => n + (POINTS[a.tier] || 1), 0);
+    if (db && !(stimsLoaded && qLoaded)) { $("qtext").textContent = "loading…"; return; }
+    const Q = currentQ(), all = answers();
+    const found = all.filter(a => gotIt(a.sp));
     $("qnum").textContent = `question of the day #${dayNum}`;
     $("qtext").textContent = Q.q;
     $("found").textContent = found.length;
     $("total").textContent = all.length;
-    $("score").textContent = score;
+    $("score").textContent = scoreOf(game.found, all);
     $("slots").innerHTML = "";
     for (const a of all) {
-      const got = game.found.includes(a.sp);
+      const got = gotIt(a.sp);
       const el = document.createElement("span");
-      el.className = "slot " + (TIERS[a.tier] ? TIERS[a.tier].cls : "t-common") + (got ? "" : game.gaveUp ? " missed" : " locked");
+      el.className = "slot " + TIERS[a.tier].cls + (got ? "" : game.gaveUp ? " missed" : " locked");
       el.textContent = got || game.gaveUp ? a.stim : "? ? ?";
       const sm = document.createElement("small");
-      sm.textContent = got || game.gaveUp ? "+" + (POINTS[a.tier] || 1) : EMOJI[a.tier] || "";
+      sm.textContent = got || game.gaveUp ? "+" + POINTS[a.tier] : EMOJI[a.tier];
       el.append(sm);
       $("slots").append(el);
     }
-    $("guess").disabled = game.gaveUp || (all.length > 0 && found.length === all.length);
-    if (all.length && found.length === all.length && !game.gaveUp) feedback("🦐 you found them all. one in a prakrillion.", "#ffd23f");
+    if (!all.length) $("slots").innerHTML = `<span class="empty">no stims tagged for this one yet. tag some below!</span>`;
+    const done = all.length > 0 && found.length === all.length;
+    $("guess").disabled = game.gaveUp || done;
+    if (done && !game.gaveUp) feedback("🦐 you found them all. one in a prakrillion.", "#ffd23f");
   }
 
+  // ===== Scores & leaderboard =====
+  let writeChain = Promise.resolve(), writePending = false;
+  function saveGame() {
+    local.set(saveKey, game);
+    pushScore();
+  }
+  function pushScore() {
+    if (!db || !uid || !scoresLoaded || readOnly) return;
+    const name = $("name").value.trim();
+    if (!name) { $("lbNote").textContent = "add your name at the top to get on the leaderboard"; return; }
+    if (writePending) return;               // a write is queued; it will pick up the latest state
+    writePending = true;
+    writeChain = writeChain.then(async () => {
+      writePending = false;
+      const mine = scoreDocs[uid] || {};
+      const all = answers();
+      const days = { ...(mine.days || {}), [today]: { found: game.found, gaveUp: game.gaveUp, pts: scoreOf(game.found, all), total: all.length } };
+      await db.collection("scores").doc(uid).set({ name: $("name").value.trim().slice(0, 30), days });
+    }).catch(e => {
+      if (e && e.code === "invalid_argument") $("lbNote").textContent = "you can watch the leaderboard, but the owner hasn't given you permission to join.";
+    });
+  }
+
+  // earliest finder of each answer today, across everyone
+  function firstFinders() {
+    const best = {};
+    for (const [id, d] of Object.entries(scoreDocs)) {
+      const day = d.days && d.days[today];
+      if (!day || !Array.isArray(day.found)) continue;
+      for (const f of day.found) if (f && f.at && (!best[f.sp] || f.at < best[f.sp].at)) best[f.sp] = { at: f.at, id };
+    }
+    return best;
+  }
+  function isFirst(sp) {
+    const b = firstFinders()[sp];
+    return !b || b.id === uid || !db;
+  }
+
+  function renderLeaderboard() {
+    if (!db) {
+      $("lbToday").innerHTML = `<li class="empty">the leaderboard lives on the shared site</li>`;
+      $("lbAll").innerHTML = "";
+      return;
+    }
+    const firsts = firstFinders();
+    const firstCount = {};
+    for (const b of Object.values(firsts)) firstCount[b.id] = (firstCount[b.id] || 0) + 1;
+    const rows = Object.entries(scoreDocs).map(([id, d]) => {
+      const day = (d.days || {})[today];
+      const allPts = Object.values(d.days || {}).reduce((n, x) => n + (Number(x && x.pts) || 0), 0);
+      return { id, name: String(d.name || "someone").slice(0, 30), day, allPts, firsts: firstCount[id] || 0 };
+    });
+    const list = (el, items, line) => {
+      el.innerHTML = "";
+      if (!items.length) { el.innerHTML = `<li class="empty">nobody yet.</li>`; return; }
+      for (const r of items) {
+        const li = document.createElement("li");
+        if (r.id === uid) li.className = "me";
+        const n = document.createElement("span"); n.className = "n"; n.textContent = r.name;
+        const v = document.createElement("span"); v.className = "v"; v.textContent = line(r);
+        li.append(n, v);
+        el.append(li);
+      }
+    };
+    list($("lbToday"), rows.filter(r => r.day && (r.day.found || []).length).sort((a, b) => b.day.pts - a.day.pts || b.firsts - a.firsts),
+      r => `${r.day.pts} pts · ${(r.day.found || []).length}/${r.day.total}${r.firsts ? " · " + "🥇".repeat(Math.min(r.firsts, 5)) : ""}${r.day.gaveUp ? " · 🏳️" : ""}`);
+    list($("lbAll"), rows.filter(r => r.allPts > 0).sort((a, b) => b.allPts - a.allPts),
+      r => `${r.allPts} pts · ${((n) => n + (n === 1 ? " day" : " days"))(Object.keys(scoreDocs[r.id].days || {}).length)}`);
+  }
+
+  // ===== Owner tools: custom questions =====
+  function renderOwnerTools() {
+    $("ownerTools").hidden = !(db && isOwner);
+    $("catList").innerHTML = "";
+    for (const c of knownCats()) { const o = document.createElement("option"); o.value = c; $("catList").append(o); }
+    $("qList").innerHTML = "";
+    const rot = questionList();
+    const all = BUILTIN_QUESTIONS.map(q => ({ ...q, builtin: true })).concat(customQs);
+    for (const q of all) {
+      const li = document.createElement("li");
+      const count = q.cat === "*" ? stims.length : stims.filter(s => (s.cats || []).includes(q.cat)).length;
+      li.textContent = `${q.q} · #${q.cat === "*" ? "everything" : q.cat} · ${count} stim${count === 1 ? "" : "s"}` + (q.builtin ? "" : rot.includes(q) ? "" : " · starts tomorrow");
+      if (!q.builtin) {
+        const del = document.createElement("button"); del.textContent = "✕"; del.title = "remove question";
+        del.onclick = () => saveQuestions(customQs.filter(x => x !== q));
+        li.append(del);
+      }
+      if (q === currentQ()) li.className = "me";
+      $("qList").append(li);
+    }
+  }
+  async function saveQuestions(list) {
+    try { await db.doc("config/questions").set({ list }); }
+    catch { setStatus("couldn't save the question."); }
+  }
+  $("qAdd").onclick = () => {
+    const q = $("qNew").value.trim().slice(0, 80), cat = slug($("qCat").value);
+    if (!q || !cat) return;
+    $("qNew").value = ""; $("qCat").value = "";
+    saveQuestions(customQs.concat({ q, cat, added: today }));
+  };
+
+  function renderAll() { renderGame(); renderLeaderboard(); renderBoard(); renderOwnerTools(); }
+
+  // ===== Events =====
+  $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today"; if (game.found.length || game.gaveUp) pushScore(); });
   $("guessBtn").onclick = guess;
   $("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
-  $("giveUp").onclick = () => { game.gaveUp = true; local.set(saveKey, game); feedback("revealed. there's always tomorrow."); renderGame(); };
+  $("giveUp").onclick = () => { game.gaveUp = true; saveGame(); feedback("revealed. there's always tomorrow."); renderGame(); };
   $("share").onclick = async () => {
     const all = answers();
-    const found = all.filter(a => game.found.includes(a.sp));
-    const score = found.reduce((n, a) => n + (POINTS[a.tier] || 1), 0);
-    const text = `PRAKRILLION #${dayNum} · ${found.length}/${all.length} · ${score} pts\n` +
-      all.map(a => game.found.includes(a.sp) ? EMOJI[a.tier] : "⬛").join("");
+    const text = `PRAKRILLION #${dayNum} · ${all.filter(a => gotIt(a.sp)).length}/${all.length} · ${scoreOf(game.found, all)} pts\n` +
+      all.map(a => gotIt(a.sp) ? EMOJI[a.tier] : "⬛").join("");
     try { await navigator.clipboard.writeText(text); feedback("copied! paste it in the group chat."); }
     catch { feedback(text); }
   };
-
   $("make").onclick = () => make();
   $("word").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
   $("custom").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
+  $("newTag").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const c = slug($("newTag").value);
+    if (c) { picked.add(c); $("newTag").value = ""; renderChips(); }
+  });
   $("random").onclick = () => {
     const w = RANDOM_WORDS[Math.floor(Math.random() * RANDOM_WORDS.length)];
     $("word").value = w; $("custom").value = ""; make(w);
   };
   $("rate").addEventListener("click", e => { const t = e.target.closest("[data-tier]"); if (t) rate(t.dataset.tier); });
 
-  render();
+  renderAll();
   setStatus("this board is only saved in your browser");
 
-  // Shared board: light up when the db capability is available.
+  // ===== Shared mode: light up when the db capability is available =====
   if (window.claude && claude.use) {
     setStatus("connecting to the shared board…");
     claude.use("db").then(async found => {
@@ -438,23 +640,47 @@
         if (user) { isOwner = await user.isOwner(); uid = await user.id(); }
       } catch {}
       if (!uid && !isOwner) readOnly = true;
-      stims = []; render();
-      const timer = setTimeout(() => setStatus("can't reach the shared board yet…"), 10000);
+      stims = []; renderAll();
+      const timer = setTimeout(() => { if (!stimsLoaded) setStatus("can't reach the shared board yet…"); }, 10000);
+      const lost = () => { clearTimeout(timer); setStatus("lost connection to the shared board."); };
+
       db.collection("stimsby").onSnapshot(snap => {
-        docs = {};
-        stims = [];
+        docs = {}; stims = [];
         for (const d of snap.docs) {
           const items = Array.isArray(d.data().items) ? d.data().items : [];
           docs[d.id] = items;
-          for (const it of items) stims.push({ ...it, owner: d.id });
+          for (const it of items) stims.push({ ...it, cats: Array.isArray(it.cats) ? it.cats : [], owner: d.id });
         }
         if (!snap.metadata.fromCache) {
-          loaded = true;
-          clearTimeout(timer);
+          stimsLoaded = true; clearTimeout(timer);
           setStatus(readOnly ? "shared board · view only" : "shared board · everyone sees the same stims, live");
         }
-        render();
-      }, () => { clearTimeout(timer); setStatus("lost connection to the shared board."); });
+        renderAll();
+      }, lost);
+
+      db.doc("config/questions").onSnapshot(snap => {
+        const list = snap.exists && Array.isArray(snap.data().list) ? snap.data().list : [];
+        customQs = list.filter(q => q && typeof q.q === "string" && typeof q.cat === "string").map(q => ({ q: q.q, cat: slug(q.cat) || "*", added: String(q.added || "") }));
+        if (!snap.metadata.fromCache) qLoaded = true;
+        renderAll();
+      }, () => { qLoaded = true; renderAll(); });
+
+      db.collection("scores").onSnapshot(snap => {
+        scoreDocs = {};
+        for (const d of snap.docs) scoreDocs[d.id] = d.data();
+        if (!snap.metadata.fromCache && !scoresLoaded) {
+          scoresLoaded = true;
+          // pick up today's progress from another device
+          const mineToday = uid && scoreDocs[uid] && scoreDocs[uid].days && scoreDocs[uid].days[today];
+          if (mineToday) {
+            for (const f of mineToday.found || []) if (f && f.sp && !gotIt(f.sp)) game.found.push(f);
+            game.gaveUp = game.gaveUp || !!mineToday.gaveUp;
+            local.set(saveKey, game);
+          }
+          if (game.found.length || game.gaveUp) pushScore();
+        }
+        renderAll();
+      }, lost);
     });
   }
 }
