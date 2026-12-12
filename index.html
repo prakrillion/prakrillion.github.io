@@ -708,6 +708,7 @@
     if (!f || !Array.isArray(f.rounds)) return { v: 2, phase: "start", qi: 0, startedAt: 0, t0: 0, rounds: [] };
     const rounds = f.rounds.filter(r => r && typeof r.cat === "string").map(r => ({
       q: String(r.q || ""), cat: r.cat, hint: typeof r.hint === "string" ? r.hint : "",
+      ...(r.ended === "timer" || r.ended === "skip" ? { ended: r.ended } : {}),
       found: Array.isArray(r.found) ? r.found.filter(x => x && x.sp).map(x => ({ sp: String(x.sp), at: Number(x.at) || 0, ...(x.hint ? { hint: true } : {}) })) : [],
     }));
     const phase = ["start", "play", "between", "done"].includes(f.phase) ? f.phase : "start";
@@ -838,9 +839,7 @@
     if (flight.phase !== "play") return;
     clearTimeout(advanceTimer); advanceTimer = 0; $("guess").disabled = false;
     flight.phase = "between"; flight.startedAt = 0;
-    const got = round().found[0];
-    $("roundMsg").textContent = got ? $("feedback").textContent : byTimer === true ? "⏰ time's up! no stim this round." : "skipped. no stim this round.";
-    $("roundMsg").style.color = got ? $("feedback").style.color : "";
+    round().ended = byTimer === true ? "timer" : "skip";
     if (byTimer === true) sfx("sad");
     saveFlight(); renderGame();
   }
@@ -1023,6 +1022,10 @@
     } else {
       $("stBetween").hidden = false;
       $("addStim").hidden = true;
+      const f0 = r.found[0], a0 = f0 && all.find(a => a.sp === f0.sp), rr0 = f0 && rarity(playDate(), r.cat, f0.sp);
+      $("roundMsg").textContent = f0 ? `${a0 ? a0.stim : f0.sp}! ${BIRD[rr0.tier]} +${findPts(playDate(), r.cat, f0)} m`
+        : r.ended === "timer" ? "⏰ time's up! no stim this round." : "no stim this round.";
+      $("roundMsg").style.color = f0 ? COLORS[rr0.tier] : "";
       $("reveal").innerHTML = "";
       for (const a of all) $("reveal").append(chip(a, r, true));
       if (!all.length) $("reveal").innerHTML = `<span class="empty">nothing to find on this one.</span>`;
