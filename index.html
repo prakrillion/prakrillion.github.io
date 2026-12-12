@@ -207,6 +207,7 @@
   .trans h3 { font-family: "Arial Black", Impact, sans-serif; margin-bottom: 10px; }
   .trans textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid #ffffff33; background: #00000055; color: #fff; resize: vertical; }
   .trout { margin-top: 12px; min-height: 1.5em; font-size: 1.25rem; font-weight: 800; color: var(--lime); overflow-wrap: anywhere; }
+  .roundmsg { font-weight: 800; font-size: 1.1rem; text-align: center; margin-bottom: 8px; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -256,14 +257,15 @@
         <button class="main" id="guessBtn">GUESS</button>
       </div>
       <div class="feedback" id="feedback"></div>
-      <div class="qmeta">found <b id="found">0</b> of <span id="total">0</span></div>
+      <div class="qmeta"><b id="total">0</b> stims fit · you get one shot<span id="found" hidden></span></div>
       <button class="addstim" id="addStim" hidden></button>
       <div class="slots" id="slots"></div>
       <div class="qbtns"><button id="hintBtn" hidden>💡 hint (half meters)</button><button id="skip">skip question →</button></div>
     </div>
 
     <div id="stBetween" hidden>
-      <p class="lede">here's everything you could've found:</p>
+      <p class="roundmsg" id="roundMsg"></p>
+      <p class="lede">here's everything you could've said:</p>
       <div class="slots" id="reveal"></div>
       <div class="qbtns"><button class="main" id="nextBtn">next question →</button></div>
     </div>
@@ -285,7 +287,7 @@
       <h2 id="howTitle">how to fly 🕊️</h2>
       <ol>
         <li>Every day there's a new flight: <b>5 questions, 45 seconds each</b>.</li>
-        <li>Type stims that fit the question. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
+        <li>Type <b>one stim</b> that fits the question. Get it right and you fly on to the next one. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
         <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 🍞 Breadcrumb 10 m, 🕊️ Dove 30 m, 🌆 Rooftop Pigeon 60 m, 👑 King Pigeon 100 m.</li>
         <li>Stuck for 20 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
         <li>Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
@@ -834,7 +836,11 @@
   }
   function endRound(byTimer) {
     if (flight.phase !== "play") return;
+    clearTimeout(advanceTimer); advanceTimer = 0; $("guess").disabled = false;
     flight.phase = "between"; flight.startedAt = 0;
+    const got = round().found[0];
+    $("roundMsg").textContent = got ? $("feedback").textContent : byTimer === true ? "⏰ time's up! no stim this round." : "skipped. no stim this round.";
+    $("roundMsg").style.color = got ? $("feedback").style.color : "";
     if (byTimer === true) sfx("sad");
     saveFlight(); renderGame();
   }
@@ -866,8 +872,9 @@
   }
 
   let pendingAdd = null;   // a wrong guess the player can turn into a new stim
+  let advanceTimer = 0;    // one stim per question: a correct answer moves on after a beat
   function guess() {
-    if (flight.phase !== "play") return;
+    if (flight.phase !== "play" || advanceTimer || round().found.length) return;
     if (timeLeft() <= 0) return endRound(true);
     const raw = $("guess").value, g = key(raw), gs = spaced(raw);
     if (!g) return;
@@ -891,7 +898,8 @@
       feedback(`${hit.stim}! ${BIRD[rr.tier]}${certified(hit.sp) ? " ⭐ Pranav-certified" : ""} +${findPts(playDate(), r.cat, f)} m${f.hint ? " (hint: half)" : ""}${fixed}${first}`, COLORS[rr.tier]);
       sfx(rr.tier === "krill" ? "king" : "coo");
       saveFlight();
-      if (open.length === 1) { feedback("🕊️ you found every one!", "#ffd23f"); endRound(); return; }
+      $("guess").disabled = true;
+      advanceTimer = setTimeout(() => { advanceTimer = 0; endRound(); }, 1400);
     } else if (stims.some(s => key(s.stim) === g && s.pending)) {
       feedback("that one's waiting for the owner to approve it ⏳");
     } else if (stims.some(s => key(s.stim) === g && mineFresh(s))) {
@@ -1246,7 +1254,7 @@
       for (const r of d.rounds) {
         finds += r.found.length;
         const ans = answersFor(r.cat);
-        if (ans.length && ans.every(a => r.found.some(f => f.sp === a.sp))) perfect = true;
+        if (r === d.rounds[d.rounds.length - 1] && d.rounds.every(x => x.found.length)) perfect = true;
         for (const f of r.found) {
           const rr = rarity(date, r.cat, f.sp);
           if (rr.tier === "krill") king = true;
@@ -1267,7 +1275,7 @@
     ["☁️", "Cloud Pigeon", "reach 600 m", s => s.best >= 600],
     ["👑", "Prakrillionaire", "find a King Pigeon stim", s => s.king],
     ["🥇", "Early Bird", "find a stim before anyone else", s => s.firsts >= 1],
-    ["💯", "Clean Sweep", "find every stim in a question", s => s.perfect],
+    ["💯", "Clean Sweep", "answer all 5 questions in a flight", s => s.perfect],
     ["🔥", "3-Day Streak", "fly 3 days in a row", s => s.longest >= 3],
     ["☄️", "7-Day Streak", "fly 7 days in a row", s => s.longest >= 7],
     ["🛠️", "Stim Smith", "add 5 stims", s => s.added >= 5],

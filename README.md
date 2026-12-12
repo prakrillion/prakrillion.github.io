@@ -10,6 +10,7 @@ Type any word or name and it gets pra'd: the first consonants are swapped for "p
 - In the game, rarities have pigeon names: 🍞 Breadcrumb (10 m), 🕊️ Dove (30 m), 🌆 Rooftop Pigeon (60 m), 👑 King Pigeon (100 m). After each question you see what % of players found each stim.
 - Stuck for 20 seconds? Take a 💡 hint (first letters of one answer) for half the meters.
 - Guess something that isn't a stim yet? Add it on the spot. It counts for everyone else right away, and for you from tomorrow.
+- One stim per question, like Krillion: a right answer flies you straight to the next question.
 - Stims friends add mid-flight go into Max's ⏳ review queue and only count once approved.
 - ⭐ Pranav-certified: Max picks who can certify; certified stims are worth +25 m.
 - Themed days: 😤 Mood Monday, 📚 Study Wednesday, 🏈 Football Friday, 🍔 Food Sunday, 🎄 holiday flights Dec 1–25 (themed questions go first).
