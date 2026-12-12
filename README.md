@@ -10,6 +10,11 @@ Type any word or name and it gets pra'd: the first consonants are swapped for "p
 - In the game, rarities have pigeon names: 🍞 Breadcrumb (10 m), 🕊️ Dove (30 m), 🌆 Rooftop Pigeon (60 m), 👑 King Pigeon (100 m). After each question you see what % of players found each stim.
 - Stuck for 20 seconds? Take a 💡 hint (first letters of one answer) for half the meters.
 - Guess something that isn't a stim yet? Add it on the spot. It counts for everyone else right away, and for you from tomorrow.
+- Stims friends add mid-flight go into Max's ⏳ review queue and only count once approved.
+- ⭐ Pranav-certified: Max picks who can certify; certified stims are worth +25 m.
+- Themed days: 😤 Mood Monday, 📚 Study Wednesday, 🏈 Football Friday, 🍔 Food Sunday, 🎄 holiday flights Dec 1–25 (themed questions go first).
+- ⚔️ head-to-head: compare your flight with a roommate's, question by question (after you finish, no spoilers).
+- 🔁 pra translator: type a sentence, every word gets pra'd.
 - 📜 yesterday's flight recap, 🗂️ replay past flights for fun (doesn't count), 📊 personal stats and badges, 🔊 optional pigeon sounds, 🖼️ a result picture to share.
 
 You can also make new stims, tag them (#mood, #food, #person…) so they show up in matching questions, and rank them:

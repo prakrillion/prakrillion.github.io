@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAKRILLION</title>
-<meta name="claude:search" content="A pigeon-themed daily flight of five timed trivia questions with a shared leaderboard and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
+<meta name="claude:search" content="A pigeon-themed daily flight of five timed trivia questions with a shared leaderboard, head-to-head comparisons, a pra translator and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
 <style>
   :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -189,6 +189,24 @@
   .badge .bi { display: block; font-size: 1.6rem; }
   .badge b { display: block; font-size: .85rem; }
   .badge small { font-size: .72rem; opacity: .7; }
+  .card.pending { opacity: .6; border: 1px dashed #ffffff55; }
+  .certbtn { font-size: 1rem !important; opacity: .7 !important; }
+  .certbtn.on { opacity: 1 !important; }
+  .otools h3 { margin: 18px 0 6px; font-size: 1rem; }
+  .otools h3:first-child { margin-top: 0; }
+  select.pick { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid #ffffff33; background: #00000077; color: #fff; max-width: 100%; }
+  select.pick.small { padding: 6px 8px; }
+  #reviewList .card { flex-wrap: wrap; }
+  .h2h { grid-column: 1 / -1; display: grid; gap: 8px; }
+  .h2h label { font-weight: 800; }
+  .h2ht { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .h2ht th, .h2ht td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #ffffff1a; }
+  .h2ht td:not(:first-child), .h2ht th:not(:first-child) { white-space: nowrap; text-align: right; }
+  .h2ht .tot td { font-weight: 900; color: #ffd23f; border-bottom: 0; }
+  .verdict { font-weight: 800; text-align: center; margin-top: 6px; }
+  .trans h3 { font-family: "Arial Black", Impact, sans-serif; margin-bottom: 10px; }
+  .trans textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid #ffffff33; background: #00000055; color: #fff; resize: vertical; }
+  .trout { margin-top: 12px; min-height: 1.5em; font-size: 1.25rem; font-weight: 800; color: var(--lime); overflow-wrap: anywhere; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -301,6 +319,11 @@
       <h3>📈 all time</h3>
       <ol id="lbAll"><li class="empty">nobody yet.</li></ol>
     </div>
+    <div class="h2h">
+      <label for="h2hPick">⚔️ head-to-head</label>
+      <select id="h2hPick" class="pick"></select>
+      <div id="h2hOut"></div>
+    </div>
     <div class="hint" id="lbNote">🥇 = found a stim before anyone else today · 🔥 = days in a row</div>
   </section>
 
@@ -346,14 +369,28 @@
     <div class="hint">Enter = pra it · rule: swap the first consonants for "pr" (car → prar, yash → prash, saka → praka)</div>
   </section>
 
+  <section class="maker trans">
+    <h3>🔁 pra translator</h3>
+    <textarea id="trIn" rows="2" maxlength="400" placeholder="type a sentence… (let's go to trader joe's)"></textarea>
+    <div class="trout" id="trOut" aria-live="polite"></div>
+    <div class="qbtns"><button id="trCopy">copy</button></div>
+  </section>
+
   <details class="spoil">
-    <summary>📖 the full prakrillion · every stim (spoilers for today's question)</summary>
+    <summary>📖 the full prakrillion · every stim (spoilers for today's flight)</summary>
     <section class="board" id="board"></section>
   </details>
 
   <details class="spoil" id="ownerTools" hidden>
-    <summary>⚙️ owner tools · questions</summary>
+    <summary id="ownerSummary">⚙️ owner tools</summary>
     <div class="otools">
+      <h3>⏳ stims waiting for review</h3>
+      <p class="hint" style="opacity:.8">Stims friends add mid-flight wait here. They don't count in the game until you approve them.</p>
+      <div id="reviewList"></div>
+      <h3>⭐ who can certify stims</h3>
+      <p class="hint" style="opacity:.8">Pick Pranav (or whoever) from people who've played. They get a ☆ on every board card. Certified stims are worth +25 m in the game.</p>
+      <select id="certPick" class="pick"></select>
+      <h3>❓ questions</h3>
       <p class="hint" style="opacity:.8">Questions rotate one per day. Each one pulls every stim with its tag. New questions join the rotation tomorrow.</p>
       <div class="row">
         <input id="qNew" placeholder="question, e.g. Name a pra'd snack" maxlength="80" autocomplete="off" style="font-size:1rem;padding:10px 14px">
@@ -434,6 +471,10 @@
   let stimsLoaded = false, qLoaded = false, scoresLoaded = false;
   let docs = {};                        // stimsby/<person> -> items[]
   let editingId = null;                 // card being edited (board won't redraw under it)
+  let certifier = "";                   // player id allowed to ⭐ stims (set by the owner)
+  let certDocs = {};                    // certs/<person> -> {ids: [spaced stim]}
+  const CERT_BONUS = 25;                // extra meters for finding a ⭐ Pranav-certified stim
+  const certified = sp => !!certifier && Array.isArray(certDocs[certifier] && certDocs[certifier].ids) && certDocs[certifier].ids.includes(sp);
 
   $("name").value = local.get("prakrillion-name") || "";
   function setStatus(t) { $("status").textContent = t; }
@@ -587,9 +628,18 @@
         const text = document.createElement("div");
         text.className = "grow";
         text.innerHTML = `<div class="w"></div><div class="r"></div>`;
-        text.querySelector(".w").textContent = s.stim;
-        text.querySelector(".r").textContent = [s.recipe, (s.cats || []).map(c => "#" + c).join(" "), s.by && "by " + s.by].filter(Boolean).join(" · ");
+        text.querySelector(".w").textContent = s.stim + (certified(spaced(s.stim)) ? " ⭐" : "");
+        text.querySelector(".r").textContent = [s.pending && "⏳ waiting for review", s.recipe, (s.cats || []).map(c => "#" + c).join(" "), s.by && "by " + s.by].filter(Boolean).join(" · ");
+        if (s.pending) card.classList.add("pending");
         card.append(text);
+        if (db && uid && certifier === uid) {
+          const st = document.createElement("button");
+          const on = certified(spaced(s.stim));
+          st.textContent = on ? "⭐" : "☆"; st.title = on ? "un-certify" : "certify"; st.className = "certbtn" + (on ? " on" : "");
+          st.setAttribute("aria-label", (on ? "un-certify " : "certify ") + s.stim);
+          st.onclick = () => toggleCert(spaced(s.stim));
+          card.append(st);
+        }
         if (db ? isOwner : !readOnly) {
           const acts = document.createElement("div"); acts.className = "acts";
           const ed = document.createElement("button");
@@ -667,7 +717,7 @@
   // stims I added after taking off today don't count for me today (no adding-then-guessing)
   const mineFresh = s => !practice && realFlight.t0 && s.at >= realFlight.t0 && (db ? s.owner === uid : true);
   function answersFor(cat) {
-    const list = (cat === "*" ? stims : stims.filter(s => (s.cats || []).includes(cat))).filter(s => !mineFresh(s));
+    const list = (cat === "*" ? stims : stims.filter(s => (s.cats || []).includes(cat))).filter(s => !mineFresh(s) && !s.pending);
     const seen = new Set(), out = [];
     for (const s of list) {
       const sp = spaced(s.stim);
@@ -677,14 +727,26 @@
     }
     return out;
   }
-  // a day's 5 questions: 4 picked by the date (ones with answers first), then "any stim" as the finale
+  // themed days: these tags go first in that day's flight
+  function themeFor(date) {
+    const d = new Date(date + "T12:00"), dow = d.getDay(), t = { names: [], cats: [] };
+    if (d.getMonth() === 11 && d.getDate() <= 25) { t.names.push("🎄 holiday flight"); t.cats.push("reindeer"); }
+    if (dow === 1) { t.names.push("😤 Mood Monday"); t.cats.push("mood"); }
+    if (dow === 3) { t.names.push("📚 Study Wednesday"); t.cats.push("college"); }
+    if (dow === 5) { t.names.push("🏈 Football Friday"); t.cats.push("athlete", "person"); }
+    if (dow === 0) { t.names.push("🍔 Food Sunday"); t.cats.push("food"); }
+    return t;
+  }
+  // a day's 5 questions: themed ones first, then picks by the date (ones with answers first), then "any stim" as the finale
   function pickFlight(date) {
     let seed = dayNumOf(date) * 7919 + 17;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const pool = questionList(date).filter(q => q.cat !== "*");
     const withAns = pool.filter(q => answersFor(q.cat).length >= 2), rest = pool.filter(q => !withAns.includes(q));
     const shuffle = a => a.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-    const chosen = shuffle(withAns).concat(shuffle(rest)).slice(0, ROUNDS - 1);
+    const theme = themeFor(date);
+    const themed = shuffle(pool.filter(q => theme.cats.includes(q.cat) && answersFor(q.cat).length >= 1));
+    const chosen = [...new Set(themed.concat(shuffle(withAns), shuffle(rest)))].slice(0, ROUNDS - 1);
     return chosen.concat(BUILTIN_QUESTIONS.find(q => q.cat === "*")).map(q => ({ q: q.q, cat: q.cat }));
   }
   // the questions people actually flew on a date (falls back to picking them)
@@ -729,7 +791,7 @@
     const frac = hits / players;
     return { tier: frac >= .6 ? "common" : frac >= .35 ? "rare" : frac >= .15 ? "deep" : "krill", voted: true, players, hits, pct };
   }
-  const findPts = (date, cat, f) => Math.round(PTS[rarity(date, cat, f.sp).tier] * (f.hint ? .5 : 1));
+  const findPts = (date, cat, f) => Math.round((PTS[rarity(date, cat, f.sp).tier] + (certified(f.sp) ? CERT_BONUS : 0)) * (f.hint ? .5 : 1));
   const altitudeOf = (d, date) => d ? d.rounds.reduce((n, r) => n + r.found.reduce((m, f) => m + findPts(date, r.cat, f), 0), 0) : 0;
   const milestone = alt => MILESTONES.filter(m => alt >= m[0]).pop()[1];
 
@@ -826,10 +888,12 @@
       const rr = rarity(playDate(), r.cat, hit.sp);
       const fixed = hit.k !== g ? ` (autocorrected to ${hit.stim})` : "";
       const first = !practice && isFirst(r.cat, hit.sp) ? " 🥇 first today!" : "";
-      feedback(`${hit.stim}! ${BIRD[rr.tier]} +${findPts(playDate(), r.cat, f)} m${f.hint ? " (hint: half)" : ""}${fixed}${first}`, COLORS[rr.tier]);
+      feedback(`${hit.stim}! ${BIRD[rr.tier]}${certified(hit.sp) ? " ⭐ Pranav-certified" : ""} +${findPts(playDate(), r.cat, f)} m${f.hint ? " (hint: half)" : ""}${fixed}${first}`, COLORS[rr.tier]);
       sfx(rr.tier === "krill" ? "king" : "coo");
       saveFlight();
       if (open.length === 1) { feedback("🕊️ you found every one!", "#ffd23f"); endRound(); return; }
+    } else if (stims.some(s => key(s.stim) === g && s.pending)) {
+      feedback("that one's waiting for the owner to approve it ⏳");
     } else if (stims.some(s => key(s.stim) === g && mineFresh(s))) {
       feedback("you added that one today, so it counts for you starting tomorrow 😉");
     } else if (stims.some(s => key(s.stim) === g)) {
@@ -848,9 +912,10 @@
   async function addPending() {
     if (!pendingAdd) return;
     const p = pendingAdd; pendingAdd = null; $("addStim").hidden = true;
+    const review = db && !isOwner;
     const ok = await saveNewStim({ stim: p.stim, recipe: "added mid-flight", tier: "common", cats: p.cat === "*" ? [] : [p.cat],
-      by: $("name").value.trim().slice(0, 30), at: Date.now() });
-    if (ok) feedback(`added ${p.stim}! it counts for everyone else now (and for you tomorrow).`, "#3ce0a8");
+      by: $("name").value.trim().slice(0, 30), at: Date.now(), ...(review ? { pending: true } : {}) });
+    if (ok) feedback(review ? `sent ${p.stim} for review! it'll count once the owner approves it.` : `added ${p.stim}! it counts for everyone else now (and for you tomorrow).`, "#3ce0a8");
   }
 
   // ----- rendering -----
@@ -863,7 +928,7 @@
     el.title = BIRD[rr.tier] + (rr.pct !== null ? ` · found by ${rr.hits} of ${rr.players}` : "");
     if (f || show) {
       el.innerHTML = pigeon(rr.tier, 20);
-      el.append(a.stim);
+      el.append(a.stim + (certified(a.sp) ? " ⭐" : ""));
       const sm = document.createElement("small");
       const pts = f ? findPts(date, r.cat, f) : PTS[rr.tier];
       sm.textContent = (f ? "+" : "") + pts + (rr.pct !== null && show ? ` · ${rr.pct}%` : "");
@@ -887,7 +952,8 @@
     for (const id of ["stStart", "stPlay", "stBetween", "stDone"]) $(id).hidden = true;
     $("practiceBar").hidden = !practice;
     if (practice) $("practiceText").textContent = `🗂️ replaying flight #${practice.num} (${niceDate(practice.date)}) · just for fun, doesn't count`;
-    $("qnum").textContent = practice ? `flight #${practice.num} · practice` : `daily flight #${dayNum}`;
+    const th = themeFor(playDate()).names;
+    $("qnum").textContent = (practice ? `flight #${practice.num} · practice` : `daily flight #${dayNum}`) + (th.length ? " · " + th.join(" · ") : "");
     renderAltitude();
     clearInterval(ticker); ticker = null;
     if (db && !(stimsLoaded && qLoaded)) { $("qtext").textContent = "loading…"; $("stStart").hidden = false; $("takeOff").disabled = true; return; }
@@ -1102,6 +1168,46 @@
       r => `${r.allAlt} m${r.streak > 1 ? " · 🔥" + r.streak : ""}`);
   }
 
+  // ----- pra translator -----
+  function praSentence(text) {
+    return text.replace(/[A-Za-z][A-Za-z']*/g, w => {
+      const p = praify(w.replace(/'/g, ""));
+      return w[0] === w[0].toUpperCase() ? p[0].toUpperCase() + p.slice(1) : p;
+    });
+  }
+
+  // ----- head-to-head: compare today's flight with one other player -----
+  function renderH2H() {
+    const pick = $("h2hPick"), out = $("h2hOut");
+    const rivals = Object.keys(scoreDocs).filter(id => id !== uid && dayOf(scoreDocs[id], today));
+    if (document.activeElement !== pick) {
+      const keep = pick.value;
+      pick.innerHTML = "";
+      const o0 = document.createElement("option"); o0.value = ""; o0.textContent = rivals.length ? "pick a roommate…" : "nobody else has flown today"; pick.append(o0);
+      for (const id of rivals) { const o = document.createElement("option"); o.value = id; o.textContent = nameOf(id); pick.append(o); }
+      pick.value = rivals.includes(keep) ? keep : "";
+    }
+    out.innerHTML = "";
+    const them = pick.value && dayOf(scoreDocs[pick.value], today);
+    if (!them) return;
+    if (realFlight.phase !== "done") { out.innerHTML = `<p class="hint">finish your flight first (no spoilers 👀)</p>`; return; }
+    const tbl = document.createElement("table"); tbl.className = "h2ht";
+    const head = tbl.insertRow(); ["question", "you", nameOf(pick.value)].forEach(t => { const th = document.createElement("th"); th.textContent = t; head.append(th); });
+    let mine = 0, theirs = 0;
+    for (const r of realFlight.rounds) {
+      const tr = them.rounds.find(x => x.cat === r.cat) || { found: [] };
+      const a = r.found.reduce((n, f) => n + findPts(today, r.cat, f), 0), b = tr.found.reduce((n, f) => n + findPts(today, r.cat, f), 0);
+      mine += a; theirs += b;
+      const row = tbl.insertRow();
+      [r.q, `${a} m (${r.found.length})${a > b ? " 👑" : ""}`, `${b} m (${tr.found.length})${b > a ? " 👑" : ""}`].forEach(t => { const c = row.insertCell(); c.textContent = t; });
+    }
+    const tot = tbl.insertRow(); tot.className = "tot";
+    ["total", `${mine} m`, `${theirs} m`].forEach(t => { const c = tot.insertCell(); c.textContent = t; });
+    const verdict = document.createElement("p"); verdict.className = "verdict";
+    verdict.textContent = mine === theirs ? "🤝 dead even. rematch tomorrow." : mine > theirs ? "🕊️ your pigeon flew higher!" : `🪶 ${nameOf(pick.value)}'s pigeon flew higher.`;
+    out.append(tbl, verdict);
+  }
+
   // ----- yesterday's flight recap -----
   function renderYesterday() {
     const y = shiftDate(today, -1), flown = daysOn(y);
@@ -1129,7 +1235,7 @@
   function computeStats() {
     const days = { ...((uid && scoreDocs[uid] && scoreDocs[uid].days) || {}) };
     days[today] = realFlight;
-    let best = 0, finds = 0, flights = 0, firsts = 0, rarest = null, king = false, perfect = false;
+    let best = 0, finds = 0, flights = 0, firsts = 0, rarest = null, king = false, perfect = false, cert = false;
     for (const [date, raw] of Object.entries(days)) {
       if (!raw || !Array.isArray(raw.rounds)) continue;
       const d = date === today ? realFlight : normFlight(raw);
@@ -1144,13 +1250,14 @@
         for (const f of r.found) {
           const rr = rarity(date, r.cat, f.sp);
           if (rr.tier === "krill") king = true;
+          if (certified(f.sp)) cert = true;
           if (!rarest || PTS[rr.tier] > PTS[rarest.tier] || (PTS[rr.tier] === PTS[rarest.tier] && (rr.pct ?? 100) < (rarest.pct ?? 100)))
             rarest = { sp: f.sp, tier: rr.tier, pct: rr.pct };
         }
       }
     }
     const added = stims.filter(s => db ? s.owner === uid : true).length;
-    return { best, finds, flights, firsts, rarest, king, perfect, added, streak: streakOf(days), longest: longestStreak(days) };
+    return { best, finds, flights, firsts, rarest, king, perfect, cert, added, streak: streakOf(days), longest: longestStreak(days) };
   }
   const BADGES = [
     ["🛫", "First Flight", "finish a daily flight", s => s.flights >= 1],
@@ -1164,6 +1271,7 @@
     ["🔥", "3-Day Streak", "fly 3 days in a row", s => s.longest >= 3],
     ["☄️", "7-Day Streak", "fly 7 days in a row", s => s.longest >= 7],
     ["🛠️", "Stim Smith", "add 5 stims", s => s.added >= 5],
+    ["⭐", "Pranav's Favorite", "find a ⭐ certified stim", s => s.cert],
   ];
   function renderStats() {
     const s = computeStats();
@@ -1193,6 +1301,31 @@
   // ===== Owner tools: custom questions =====
   function renderOwnerTools() {
     $("ownerTools").hidden = !(db && isOwner);
+    const pend = stims.filter(s => s.pending);
+    $("ownerSummary").textContent = "⚙️ owner tools" + (pend.length ? ` · ${pend.length} to review` : "");
+    $("reviewList").innerHTML = pend.length ? "" : `<span class="empty">nothing waiting.</span>`;
+    for (const st of pend) {
+      const row = document.createElement("div"); row.className = "card";
+      const t = document.createElement("div"); t.className = "grow";
+      t.innerHTML = `<div class="w"></div><div class="r"></div>`;
+      t.querySelector(".w").textContent = st.stim;
+      t.querySelector(".r").textContent = [(st.cats || []).map(c => "#" + c).join(" "), st.by && "by " + st.by].filter(Boolean).join(" · ");
+      const sel = document.createElement("select"); sel.className = "pick small"; sel.setAttribute("aria-label", "tier for " + st.stim);
+      for (const [k, tt] of Object.entries(TIERS)) { const o = document.createElement("option"); o.value = k; o.textContent = tt.name; sel.append(o); }
+      sel.value = TIERS[st.tier] ? st.tier : "common";
+      const ok = document.createElement("button"); ok.textContent = "✅"; ok.title = "approve"; ok.setAttribute("aria-label", "approve " + st.stim);
+      ok.onclick = () => saveEdit(st, { pending: false, tier: sel.value });
+      const no = document.createElement("button"); no.textContent = "✕"; no.title = "reject"; no.setAttribute("aria-label", "reject " + st.stim);
+      no.onclick = () => remove(st);
+      row.append(t, sel, ok, no); $("reviewList").append(row);
+    }
+    const pick = $("certPick");
+    if (document.activeElement !== pick) {
+      pick.innerHTML = "";
+      const none = document.createElement("option"); none.value = ""; none.textContent = "nobody"; pick.append(none);
+      for (const id of [...new Set(Object.keys(scoreDocs).concat(uid ? [uid] : [], certifier ? [certifier] : []))]) { const o = document.createElement("option"); o.value = id; o.textContent = nameOf(id) + (id === uid ? " (you)" : ""); pick.append(o); }
+      pick.value = certifier;
+    }
     $("catList").innerHTML = "";
     for (const c of knownCats()) { const o = document.createElement("option"); o.value = c; $("catList").append(o); }
     $("qList").innerHTML = "";
@@ -1211,6 +1344,12 @@
       $("qList").append(li);
     }
   }
+  async function toggleCert(sp) {
+    const mine = (certDocs[uid] && Array.isArray(certDocs[uid].ids)) ? certDocs[uid].ids : [];
+    const ids = mine.includes(sp) ? mine.filter(x => x !== sp) : mine.concat(sp);
+    try { await db.collection("certs").doc(uid).set({ ids }); }
+    catch { setStatus("couldn't save that ⭐."); }
+  }
   async function saveQuestions(list) {
     try { await db.doc("config/questions").set({ list }); }
     catch { setStatus("couldn't save the question."); }
@@ -1222,7 +1361,7 @@
     saveQuestions(customQs.concat({ q, cat, added: today }));
   };
 
-  function renderAll() { renderGame(); renderLeaderboard(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
+  function renderAll() { renderGame(); renderLeaderboard(); renderH2H(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
 
   // ===== Events =====
   $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today · 🔥 = days in a row"; if (realFlight.phase !== "start") pushScore(); });
@@ -1231,6 +1370,17 @@
   $("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
   $("skip").onclick = () => endRound();
   $("hintBtn").onclick = useHint;
+  $("h2hPick").onchange = renderH2H;
+  $("trIn").addEventListener("input", () => { $("trOut").textContent = praSentence($("trIn").value); });
+  $("trCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("trOut").textContent); $("trCopy").textContent = "copied!"; }
+    catch { $("trCopy").textContent = "select the text to copy"; }
+    setTimeout(() => { $("trCopy").textContent = "copy"; }, 1500);
+  };
+  $("certPick").onchange = async () => {
+    try { await db.doc("config/roles").set({ certifier: $("certPick").value }); }
+    catch { setStatus("couldn't save who certifies."); }
+  };
   $("addStim").onclick = addPending;
   $("practiceBack").onclick = backToToday;
   $("makePic").onclick = makePicture;
@@ -1306,6 +1456,16 @@
         if (!snap.metadata.fromCache) qLoaded = true;
         renderAll();
       }, () => { qLoaded = true; renderAll(); });
+
+      db.doc("config/roles").onSnapshot(snap => {
+        certifier = snap.exists && typeof snap.data().certifier === "string" ? snap.data().certifier : "";
+        dayCache.clear(); renderAll();
+      }, () => {});
+      db.collection("certs").onSnapshot(snap => {
+        certDocs = {};
+        for (const d of snap.docs) certDocs[d.id] = d.data();
+        renderAll();
+      }, () => {});
 
       db.collection("scores").onSnapshot(snap => {
         scoreDocs = {};
