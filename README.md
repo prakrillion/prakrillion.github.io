@@ -1,0 +1,32 @@
+# PRAKRILLION 🦐
+
+A krillion stims. Everything is pra.
+
+Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Then rank the stim:
+
+- 🕳️ **Deep Cut**: obscure. Only real ones get it.
+- 🎒 **Schooler**: friend-group lore. You had to be there.
+- 🧠 **Too Clever**: genuinely too smart for its own good.
+
+**Live site (shared board):** https://claude.ai/artifact/X4E6adtpB5TtUkT4ve8F8s
+
+## Run it locally
+
+It's one file. Open `index.html` in a browser and that's it.
+
+When you open it locally, the board saves to your own browser only. The shared board, where everyone sees everyone's stims, only works on the live site.
+
+## Vibe code it
+
+1. Fork this repo (or ask Max to add you as a collaborator).
+2. Open the folder in Claude Code (or any editor) and ask for what you want, e.g. "add a button that pras a random NBA player".
+3. Open `index.html` in your browser to check it.
+4. Open a pull request. Max merges the good ones and pushes them to the live site.
+
+Where things are in `index.html`:
+- `praify()`: the pra rule
+- `TIERS`: the three tiers (names, emoji, descriptions)
+- `RANDOM_WORDS`: what the 🎲 button picks from
+- The `<style>` block: all the neon
+
+Rules: keep it one file, and don't break the shared board code (the part after `claude.use("db")`).

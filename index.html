@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRAKRILLION</title>
+<meta name="claude:search" content="A shared joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Deep Cut, Schooler or Too Clever on a neon three-column tier board. Similar to a word-game generator and tier list.">
+<style>
+  :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh; background: var(--bg); color: #fff;
+    font-family: system-ui, sans-serif; padding: 32px 20px 60px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  body::before {
+    content: ""; position: fixed; inset: -50%;
+    background: conic-gradient(from 0deg, #ff2e8818, #00f0ff18, #c6ff0018, #ff2e8818);
+    animation: spin 20s linear infinite; z-index: -1;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 {
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(3rem, 11vw, 7rem); letter-spacing: -0.04em; line-height: .9; text-align: center;
+    background: linear-gradient(90deg, var(--hot), var(--zap), var(--lime), var(--hot));
+    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+  .sub { margin-top: 8px; opacity: .7; letter-spacing: .3em; text-transform: uppercase; font-size: .75rem; font-weight: 700; text-align: center; }
+
+  .maker {
+    margin-top: 36px; width: 100%; max-width: 760px;
+    border: 3px solid var(--zap); border-radius: 22px; padding: 24px;
+    background: #ffffff08; box-shadow: 0 0 36px #00f0ff44;
+  }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input {
+    flex: 1; min-width: 180px; font: inherit; font-size: 1.2rem; padding: 14px 18px;
+    border-radius: 14px; border: 2px solid #ffffff33; background: #00000055; color: #fff; outline: none;
+  }
+  input:focus { border-color: var(--zap); }
+  button {
+    font: inherit; font-weight: 800; border: 0; border-radius: 14px; cursor: pointer; padding: 14px 20px;
+    background: #ffffff1a; color: #fff;
+  }
+  button:hover { background: #ffffff2e; }
+  button.main { background: var(--lime); color: var(--bg); box-shadow: 0 5px 0 #6b8a00; }
+  button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 #6b8a00; }
+
+  .result { margin-top: 22px; text-align: center; min-height: 120px; }
+  .stim {
+    font-family: "Arial Black", Impact, sans-serif; font-size: clamp(2.4rem, 9vw, 4.5rem);
+    color: var(--lime); text-shadow: 0 0 24px #c6ff0066; line-height: 1;
+  }
+  .stim.pop { animation: pop .35s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes pop { from { transform: scale(.5) rotate(-5deg); opacity: 0; } }
+  .recipe { margin-top: 8px; opacity: .7; }
+  .rate { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .rate button { border: 2px solid currentColor; background: transparent; }
+  .t-deep   { color: var(--zap); }
+  .t-school { color: var(--gold); }
+  .t-clever { color: var(--hot); }
+  .hint { margin-top: 14px; font-size: .8rem; opacity: .5; text-align: center; }
+
+  .board { margin-top: 40px; width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .col { border-radius: 20px; padding: 18px; background: #ffffff08; border: 2px solid currentColor; min-height: 200px; }
+  .col h2 { font-family: "Arial Black", Impact, sans-serif; font-size: 1.5rem; }
+  .col .desc { color: #fff; opacity: .6; font-size: .85rem; margin: 4px 0 14px; }
+  .card {
+    color: #fff; background: #00000055; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card .w { font-weight: 900; font-size: 1.15rem; }
+  .card .r { opacity: .55; font-size: .8rem; }
+  .card .grow { flex: 1; }
+  .card button { padding: 4px 8px; font-size: .8rem; background: transparent; opacity: .4; }
+  .card button:hover { opacity: 1; background: #ffffff1a; }
+  .empty { color: #fff; opacity: .35; font-size: .9rem; font-style: italic; }
+</style>
+</head>
+<body>
+  <h1>PRAKRILLION</h1>
+  <div class="sub">a krillion stims · everything is pra</div>
+
+  <section class="maker">
+    <div class="row">
+      <input id="word" placeholder="type a word or name… (car, yash, saka)" autocomplete="off">
+      <button class="main" id="make">PRA IT</button>
+      <button id="random" title="random word">🎲</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="name" placeholder="your name (shows on your stims)" maxlength="30" autocomplete="off" style="font-size:.95rem;padding:10px 14px;flex:0 1 260px">
+    <div class="row" style="margin-top:10px">
+      <input id="custom" placeholder="or write the stim yourself if the rule gets it wrong (optional)" autocomplete="off" style="font-size:.95rem;padding:10px 14px">
+    </div>
+
+    <div class="result" id="result">
+      <div class="stim" id="stim">pra</div>
+      <div class="recipe" id="recipe">type something. it becomes pra.</div>
+      <div class="rate" id="rate" hidden>
+        <button class="t-deep" data-tier="deep">🕳️ Deep Cut</button>
+        <button class="t-school" data-tier="school">🎒 Schooler</button>
+        <button class="t-clever" data-tier="clever">🧠 Too Clever</button>
+      </div>
+    </div>
+    <div class="hint" id="status" style="opacity:.8;color:var(--zap)"></div>
+    <div class="hint">Enter = pra it · rule: swap the first consonants for "pr" (car → prar, yash → prash, saka → praka)</div>
+  </section>
+
+  <section class="board" id="board"></section>
+
+<script>
+{
+  const TIERS = {
+    deep:   { name: "🕳️ Deep Cut",   cls: "t-deep",   desc: "obscure. only real ones get it." },
+    school: { name: "🎒 Schooler",   cls: "t-school", desc: "friend-group lore. you had to be there." },
+    clever: { name: "🧠 Too Clever", cls: "t-clever", desc: "genuinely too smart for its own good." },
+  };
+  const SEED = [
+    { id: "seed-prar",  stim: "prar",  recipe: "pra + car",         tier: "deep",   at: 1 },
+    { id: "seed-prash", stim: "prash", recipe: "pra + yash",        tier: "school", at: 2 },
+    { id: "seed-praka", stim: "praka", recipe: "pra + bukayo saka", tier: "clever", at: 3 },
+  ];
+  const RANDOM_WORDS = [
+    "car", "taco", "salad", "monday", "lebron", "tesla", "laptop", "nap", "gym", "pizza", "calc", "midterm",
+    "drake", "messi", "lab", "coffee", "bus", "dorm", "rizz", "sushi", "vegas", "chipotle", "netflix", "goat",
+  ];
+
+  const $ = id => document.getElementById(id);
+  const local = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  // stims: array of {id, stim, recipe, tier, by, at}. Shared db when available, else this browser.
+  let stims = local.get("prakrillion-v2") || SEED.slice();
+  let db = null, readOnly = false, isOwner = false, uid = null, loaded = false;
+  let docs = {}; // stimsby/<person> -> items[]
+  $("name").value = local.get("prakrillion-name") || "";
+  $("name").addEventListener("change", () => local.set("prakrillion-name", $("name").value.trim()));
+
+  function setStatus(t) { $("status").textContent = t; }
+
+  // The pra rule: drop the leading consonants, glue on "pr".
+  function praify(word) {
+    const w = word.trim().toLowerCase().split(/\s+/).pop();
+    if (!w) return "";
+    if (w.startsWith("pr")) return w;
+    const m = w.match(/^[^aeiou]*(?=[aeiou])/);
+    const rest = m ? w.slice(m[0].length) : w;
+    return "pr" + (/^[aeiou]/.test(rest) ? rest : "a" + rest);
+  }
+  window.praify = praify;
+
+  let current = null;
+  function make(word) {
+    word = (word ?? $("word").value).trim();
+    if (!word) return;
+    const custom = $("custom").value.trim().toLowerCase();
+    current = { stim: custom || praify(word), recipe: "pra + " + word.toLowerCase() };
+    $("stim").textContent = current.stim;
+    $("recipe").textContent = current.recipe;
+    $("rate").hidden = readOnly;
+    if (readOnly) $("recipe").textContent += " · you can view but not add here";
+    const s = $("stim"); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop");
+  }
+
+  async function rate(tier) {
+    if (!current) return;
+    const item = { ...current, tier, by: $("name").value.trim().slice(0, 30), at: Date.now() };
+    current = null;
+    $("rate").hidden = true;
+    $("recipe").textContent = "ranked. next.";
+    $("word").value = ""; $("custom").value = ""; $("word").focus();
+    if (db) {
+      if (!loaded || !uid) { setStatus("still loading the shared board — try again in a sec."); return; }
+      try {
+        const mine = (docs[uid] || []).concat({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...item });
+        await db.collection("stimsby").doc(uid).set({ items: mine });
+      }
+      catch (e) {
+        if (e && e.code === "invalid_argument") { readOnly = true; setStatus("you can view this board, but the owner hasn't given you permission to add."); }
+        else setStatus("couldn't save that one — try again.");
+      }
+    } else {
+      stims.unshift({ id: "l" + Date.now(), ...item });
+      local.set("prakrillion-v2", stims);
+      render();
+    }
+  }
+
+  async function remove(s) {
+    if (db) {
+      try {
+        const left = (docs[s.owner] || []).filter(x => x.id !== s.id);
+        await db.collection("stimsby").doc(s.owner).set({ items: left });
+      }
+      catch { setStatus("couldn't remove that one."); }
+    } else {
+      stims = stims.filter(x => x !== s);
+      local.set("prakrillion-v2", stims);
+      render();
+    }
+  }
+
+  function render() {
+    $("board").innerHTML = "";
+    const sorted = stims.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    for (const [key, t] of Object.entries(TIERS)) {
+      const col = document.createElement("div");
+      col.className = "col " + t.cls;
+      col.innerHTML = `<h2>${t.name}</h2><div class="desc">${t.desc}</div>`;
+      const list = sorted.filter(s => s.tier === key);
+      if (!list.length) col.innerHTML += `<div class="empty">nothing yet</div>`;
+      list.forEach(s => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const text = document.createElement("div");
+        text.className = "grow";
+        text.innerHTML = `<div class="w"></div><div class="r"></div>`;
+        text.querySelector(".w").textContent = s.stim;
+        text.querySelector(".r").textContent = s.recipe + (s.by ? " · by " + s.by : "");
+        card.append(text);
+        if (db ? isOwner : !readOnly) {
+          const del = document.createElement("button");
+          del.textContent = "✕"; del.title = "remove";
+          del.onclick = () => remove(s);
+          card.append(del);
+        }
+        col.append(card);
+      });
+      $("board").append(col);
+    }
+  }
+
+  $("make").onclick = () => make();
+  $("word").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
+  $("custom").addEventListener("keydown", e => { if (e.key === "Enter") make(); });
+  $("random").onclick = () => {
+    const w = RANDOM_WORDS[Math.floor(Math.random() * RANDOM_WORDS.length)];
+    $("word").value = w; $("custom").value = ""; make(w);
+  };
+  $("rate").addEventListener("click", e => { const t = e.target.closest("[data-tier]"); if (t) rate(t.dataset.tier); });
+
+  render();
+  setStatus("this board is only saved in your browser");
+
+  // Shared board: light up when the db capability is available.
+  if (window.claude && claude.use) {
+    setStatus("connecting to the shared board…");
+    claude.use("db").then(async found => {
+      if (!found) { setStatus("this board is only saved in your browser"); return; }
+      db = found;
+      try {
+        const user = await claude.use("user");
+        if (user) { isOwner = await user.isOwner(); uid = await user.id(); }
+      } catch {}
+      if (!uid && !isOwner) readOnly = true;
+      stims = []; render();
+      const timer = setTimeout(() => setStatus("can't reach the shared board yet…"), 10000);
+      db.collection("stimsby").onSnapshot(snap => {
+        docs = {};
+        stims = [];
+        for (const d of snap.docs) {
+          const items = Array.isArray(d.data().items) ? d.data().items : [];
+          docs[d.id] = items;
+          for (const it of items) stims.push({ ...it, owner: d.id });
+        }
+        if (!snap.metadata.fromCache) {
+          loaded = true;
+          clearTimeout(timer);
+          setStatus(readOnly ? "shared board · view only" : "shared board · everyone sees the same stims, live");
+        }
+        render();
+      }, () => { clearTimeout(timer); setStatus("lost connection to the shared board."); });
+    });
+  }
+}
+</script>
+</body>
+</html>
