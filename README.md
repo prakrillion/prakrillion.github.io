@@ -2,13 +2,13 @@
 
 A krillion stims. Everything is pra.
 
-Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Every day there's a **Daily Flight** 🕊️: 5 questions, 45 seconds each. Type stims that fit each question. Every stim lifts your pigeon higher (10 m for common, up to 100 m for one in a prakrillion). Can you get above the Space Needle?
+Type any word or name and it gets pra'd: the first consonants are swapped for "pr" (car → **prar**, yash → **prash**, rizz → **prizz**). Every day there's a **Daily Flight** 🕊️: 7 questions, 25 seconds each. Type stims that fit each question. Every stim lifts your pigeon higher (10 m for common, up to 100 m for one in a prakrillion). Can you get above the Space Needle?
 
 - Small typos get autocorrected (one letter off, on stims 5+ letters long), except a few that must be exact (prakaaa needs all 3 a's).
 - Once 3+ people have played a question, **rarity is decided by players**: the fewer of you who found a stim, the more it's worth. Before that, the stim's board tier is used.
 - Shared leaderboard: today's altitude, all-time altitude, 🥇 for finding a stim first, 🔥 for days in a row.
 - In the game, rarities have pigeon names: 🍞 Breadcrumb (10 m), 🕊️ Dove (30 m), 🌆 Rooftop Pigeon (60 m), 👑 King Pigeon (100 m). After each question you see what % of players found each stim.
-- Stuck for 20 seconds? Take a 💡 hint (first letters of one answer) for half the meters.
+- Stuck for 12 seconds? Take a 💡 hint (first letters of one answer) for half the meters.
 - Guess something that isn't a stim yet? Add it on the spot. It counts for everyone else right away, and for you from tomorrow.
 - One stim per question, like Krillion: a right answer flies you straight to the next question.
 - Stims friends add mid-flight go into Max's ⏳ review queue and only count once approved.

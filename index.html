@@ -245,7 +245,7 @@
     <div class="qtext" id="qtext">loading…</div>
 
     <div id="stStart">
-      <p class="lede">5 questions · 45 seconds each · rarer stims fly you higher</p>
+      <p class="lede">7 questions · 25 seconds each · rarer stims fly you higher</p>
       <button class="main big" id="takeOff">🕊️ TAKE OFF</button>
     </div>
 
@@ -286,10 +286,10 @@
     <div class="sheet">
       <h2 id="howTitle">how to fly 🕊️</h2>
       <ol>
-        <li>Every day there's a new flight: <b>5 questions, 45 seconds each</b>.</li>
+        <li>Every day there's a new flight: <b>7 questions, 25 seconds each</b>.</li>
         <li>Type <b>one stim</b> that fits the question. Get it right and you fly on to the next one. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
         <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 🍞 Breadcrumb 10 m, 🕊️ Dove 30 m, 🌆 Rooftop Pigeon 60 m, 👑 King Pigeon 100 m.</li>
-        <li>Stuck for 20 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
+        <li>Stuck for 12 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
         <li>Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
         <li>🥇 = found it first today. 🔥 = days in a row. Can you get above the Space Needle?</li>
         <li>Make your own stims at the bottom of the page and tag them so they show up in questions.</li>
@@ -664,8 +664,8 @@
     }
   }
 
-  // ===== Daily Flight: 5 timed questions, rarer stims fly you higher =====
-  const ROUNDS = 5, ROUND_SECS = 45, HINT_AFTER = 20, RARITY_MIN_PLAYERS = 3;
+  // ===== Daily Flight: 7 timed questions, rarer stims fly you higher =====
+  const ROUNDS = 7, ROUND_SECS = 25, HINT_AFTER = 12, RARITY_MIN_PLAYERS = 3;
   const PTS = { common: 10, school: 20, rare: 30, deep: 60, clever: 60, krill: 100 };   // 1 pt = 1 m of altitude
   // game-side names for each rarity (the board keeps its own tier names)
   const BIRD = { common: "🍞 Breadcrumb", school: "🎒 Schooler", rare: "🕊️ Dove", deep: "🌆 Rooftop Pigeon", clever: "🧠 Too Clever", krill: "👑 King Pigeon" };
@@ -740,7 +740,7 @@
     if (dow === 0) { t.names.push("🍔 Food Sunday"); t.cats.push("food"); }
     return t;
   }
-  // a day's 5 questions: themed ones first, then picks by the date (ones with answers first), then "any stim" as the finale
+  // a day's 7 questions: themed ones first, then picks by the date (ones with answers first), then "any stim" as the finale
   function pickFlight(date) {
     let seed = dayNumOf(date) * 7919 + 17;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -1278,7 +1278,7 @@
     ["☁️", "Cloud Pigeon", "reach 600 m", s => s.best >= 600],
     ["👑", "Prakrillionaire", "find a King Pigeon stim", s => s.king],
     ["🥇", "Early Bird", "find a stim before anyone else", s => s.firsts >= 1],
-    ["💯", "Clean Sweep", "answer all 5 questions in a flight", s => s.perfect],
+    ["💯", "Clean Sweep", "answer every question in a flight", s => s.perfect],
     ["🔥", "3-Day Streak", "fly 3 days in a row", s => s.longest >= 3],
     ["☄️", "7-Day Streak", "fly 7 days in a row", s => s.longest >= 7],
     ["🛠️", "Stim Smith", "add 5 stims", s => s.added >= 5],
@@ -1404,11 +1404,7 @@
   $("share").onclick = async () => {
     const alt = altitudeOf(realFlight, today);
     const text = `PRAKRILLION flight #${dayNum} 🕊️ ${alt} m (${milestone(alt)})\n` +
-      realFlight.rounds.map(r => {
-        const marks = answersFor(r.cat).map(a => r.found.some(f => f.sp === a.sp) ? SHARE[rarity(today, r.cat, a.sp).tier] : "⬛");
-        if (!marks.length) return "–";
-        return marks.length > 8 ? marks.filter(m => m !== "⬛").join("") + ` (${r.found.length})` : marks.join("");
-      }).join("\n");
+      realFlight.rounds.map(r => r.found.length ? r.found.map(f => SHARE[rarity(today, r.cat, f.sp).tier]).join("") : "⬛").join(" ");
     try { await navigator.clipboard.writeText(text); $("shareMsg").textContent = "copied! paste it in the group chat."; }
     catch { $("shareMsg").textContent = text; }
   };
