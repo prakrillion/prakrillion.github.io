@@ -344,7 +344,7 @@
         <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 🍞 Breadcrumb 10 m, 🕊️ Dove 30 m, 🌆 Rooftop Pigeon 60 m, 👑 King Pigeon 100 m.</li>
         <li>🌟 Sundays are special: 10 questions from the hardest tags.</li>
         <li>⚡ Answer in the first 5 seconds for +10 m. 🔥 Hard mode: 15 seconds, no hints, double meters.</li>
-        <li>Stuck for 12 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
+        <li>Stuck for 12 seconds? Take a 💡 hint for half the meters.</li>
         <li id="howRarity">Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
         <li class="sharedOnly">🥇 = found it first today. 🔥 = days in a row. Can you get above the Space Needle?</li>
         <li>Make your own stims at the bottom of the page and tag them so they show up in questions.</li>
@@ -1185,11 +1185,7 @@
       if (strike(r)) return;
       feedback(`not in the prakrillion ❌ ${strikesLeft(r)}`, "#ff6b6b");
       sfx("nope");
-      if (!readOnly && !practice && g.length >= 3) {
-        pendingAdd = { stim: raw.trim().toLowerCase().slice(0, 40), cat: r.cat };
-        $("addStim").textContent = `➕ add "${pendingAdd.stim}" to the prakrillion` + (r.cat === "*" ? "" : ` as #${r.cat}`);
-        $("addStim").hidden = false;
-      }
+      // a wrong guess is just wrong: it never turns into an answer (new stims come from the stim maker below)
     }
     renderGame();
   }
