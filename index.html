@@ -148,7 +148,8 @@
   .alttrack { position: relative; height: 34px; margin: 8px 14px 0; border-bottom: 2px dashed #ffffff33; }
   .alttrack .tick { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: .9rem; opacity: .6; }
   .alttrack .bird { position: absolute; bottom: 6px; left: 0; transform: translateX(-50%); transition: left .8s cubic-bezier(.2, 1.4, .4, 1); font-size: 1.4rem; }
-  .alttrack .bird::after { content: "🕊️"; display: inline-block; transform: scaleX(-1); }
+  .alttrack .bird { line-height: 0; }
+  .alttrack .bird svg { filter: drop-shadow(0 2px 4px #0008); }
   .lede { opacity: .75; margin-bottom: 14px; }
   button.big { margin-top: 16px; font-size: 1.3rem; padding: 16px 36px; }
   .roundrow { display: flex; justify-content: space-between; font-weight: 800; font-size: .9rem; opacity: .85; }
@@ -188,6 +189,10 @@
   .badge.on { opacity: 1; background: #ffd23f1f; outline: 1px solid #ffd23f88; }
   .badge .bi { display: block; font-size: 1.6rem; }
   .badge b { display: block; font-size: .85rem; }
+  button.badge.outfit { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  button.badge.outfit:disabled { cursor: default; }
+  .badge.outfit .bi { min-height: 62px; display: grid; place-items: center; }
+  .badge.worn { outline: 2px solid var(--lime) !important; background: #c8ff3a1f !important; }
   .badge small { font-size: .72rem; opacity: .7; }
   .card.pending { opacity: .6; border: 1px dashed #ffffff55; }
   .certbtn { font-size: 1rem !important; opacity: .7 !important; }
@@ -230,7 +235,7 @@
   <div class="sub">a krillion stims · everything is pra</div>
 
   <section class="qotd" id="qotd">
-    <div class="qtop"><span class="qnum" id="qnum">daily flight</span><button class="how-btn" id="howBtn" aria-label="how to play">?</button><button class="how-btn" id="statsBtn" aria-label="my stats">📊</button><button class="how-btn" id="soundBtn" aria-label="sound off">🔇</button></div>
+    <div class="qtop"><span class="qnum" id="qnum">daily flight</span><button class="how-btn" id="howBtn" aria-label="how to play">?</button><button class="how-btn" id="statsBtn" aria-label="my stats">📊</button><button class="how-btn" id="wardBtn" aria-label="wardrobe">🎩</button><button class="how-btn" id="soundBtn" aria-label="sound off">🔇</button></div>
     <div class="practice" id="practiceBar" hidden><span id="practiceText"></span><button id="practiceBack">back to today</button></div>
     <div class="altbox">
       <div class="altnum"><b id="alt">0</b> m <span id="altNote">pecking crumbs on the sidewalk</span></div>
@@ -309,6 +314,15 @@
     </div>
   </div>
 
+  <div class="modal" id="ward" hidden role="dialog" aria-modal="true" aria-labelledby="wardTitle">
+    <div class="sheet">
+      <h2 id="wardTitle">🎩 pigeon wardrobe</h2>
+      <p class="hint" style="opacity:.8">Dress up your pigeon. Fly more to unlock more.</p>
+      <div class="badgegrid" id="wardGrid"></div>
+      <button class="main" id="wardClose">done</button>
+    </div>
+  </div>
+
   <section class="lb">
     <div class="row lbname">
       <input id="name" placeholder="your name (to get on the leaderboard)" maxlength="30" autocomplete="off" style="font-size:1rem;padding:10px 14px">
@@ -336,6 +350,13 @@
   <details class="spoil" id="archive">
     <summary>🗂️ past flights · replay for fun</summary>
     <div class="otools archive" id="archiveList"></div>
+  </details>
+  <details class="spoil" id="packs">
+    <summary>🎒 themed packs · unlimited flights</summary>
+    <div class="otools">
+      <p class="hint" style="opacity:.8">Play as much as you want. None of these count for the leaderboard.</p>
+      <div class="archive" id="packList"></div>
+    </div>
   </details>
 
   <section class="maker">
@@ -677,7 +698,24 @@
   ];
   const ALT_MAX = 4392;
 
-  function pigeon(tier, size = 22) {
+  // wardrobe: extra bits drawn on the pigeon (same 42x32 box)
+  const OUTFITS = {
+    none:  { name: "just a pigeon", how: "always", svg: "", test: () => true },
+    cap:   { name: "Husky cap", how: "finish a flight", test: s => s.flights >= 1,
+             svg: '<path d="M25 8q5-6 10 0z" fill="#4b2e83"/><path d="M33.5 7.4h5.5v1.5h-5.5z" fill="#4b2e83"/><circle cx="30" cy="3.6" r=".9" fill="#b7a57a"/>' },
+    santa: { name: "Santa hat", how: "fly any December day", test: s => s.december,
+             svg: '<path d="M25.5 7.5l3-7 7.5 5.5z" fill="#e8343a"/><rect x="24.5" y="6" width="11" height="2.4" rx="1.2" fill="#fff"/><circle cx="36" cy="5.6" r="1.7" fill="#fff"/>' },
+    shades:{ name: "shades", how: "fly past the Space Needle (184 m)", test: s => s.best >= 184,
+             svg: '<rect x="28" y="8.4" width="7.2" height="2.8" rx="1.2" fill="#111"/><path d="M26 9.4h2.4" stroke="#111" stroke-width=".8"/>' },
+    grad:  { name: "grad cap", how: "find 10 stims", test: s => s.finds >= 10,
+             svg: '<path d="M23.5 4.8l6.5-2.8 6.5 2.8-6.5 2.8z" fill="#111"/><rect x="27" y="5.4" width="6" height="2.6" fill="#111"/><path d="M36.5 4.8v4.2" stroke="#ffd23f" stroke-width=".9"/>' },
+    scarf: { name: "purple scarf", how: "3-day streak", test: s => s.longest >= 3,
+             svg: '<path d="M25 14.3c2 2.6 5 3.3 8.2 1.6l.7 2.1c-3.6 2.1-7.2 1-9.6-1.7z" fill="#4b2e83"/><path d="M27.2 16.8l-1.3 5.2 2.3-.2.6-4.4z" fill="#4b2e83"/>' },
+    tophat:{ name: "top hat", how: "find a 👑 King Pigeon stim", test: s => s.king,
+             svg: '<rect x="26.5" y="0" width="7" height="6.2" fill="#111"/><rect x="26.5" y="4" width="7" height="1.2" fill="#e8343a"/><rect x="24.5" y="5.8" width="11" height="1.6" rx=".8" fill="#111"/>' },
+  };
+  let outfit = OUTFITS[local.get("prakrillion-outfit")] ? local.get("prakrillion-outfit") : "none";
+  function pigeon(tier, size = 22, wear = "") {
     const c = COLORS[tier] || COLORS.common;
     const crown = tier === "krill" ? '<path d="M25 5l2.5-4 2.5 3 2.5-3 2.5 4z" fill="#ffd23f"/>' : "";
     return `<svg class="pg" viewBox="0 0 42 32" width="${size}" height="${Math.round(size * .76)}" aria-hidden="true">` +
@@ -685,7 +723,7 @@
       `<path d="M10 18c4-6 10-8 15-6-3 4-9 6-15 6z" fill="#00000040"/>` +
       `<circle cx="30" cy="11" r="5.2" fill="${c}"/><path d="M35 10.5l5 1.6-5 1.1z" fill="#ffb37a"/>` +
       `<circle cx="31.6" cy="9.8" r="1.3" fill="#111"/><path d="M25.5 15c1.5 2 4 3 7 1.6" stroke="#3ce0a8" stroke-width="2.2" fill="none"/>` +
-      crown + `</svg>`;
+      ((OUTFITS[wear] && OUTFITS[wear].svg) || crown) + `</svg>`;
   }
 
   const dayNumOf = date => Math.round((new Date(date + "T12:00") - new Date(START + "T12:00")) / 864e5) + 1;
@@ -830,7 +868,7 @@
   function saveFlight() { if (practice) return; local.set(saveKey, realFlight); pushScore(); }
   function takeOff() {
     if (db && !(stimsLoaded && qLoaded)) return;
-    const plan = practice ? flightPlanFor(practice.date) : pickFlight(today);
+    const plan = practice ? (practice.plan || flightPlanFor(practice.date)) : pickFlight(today);
     flight = { v: 2, phase: "play", qi: 0, startedAt: Date.now(), t0: Date.now(), rounds: plan.map(q => ({ ...q, hint: "", found: [] })) };
     if (!practice) realFlight = flight;
     sfx("flap"); saveFlight(); renderGame(); $("guess").focus();
@@ -950,6 +988,8 @@
     $("altNote").textContent = milestone(alt);
     const pos = Math.min(1, Math.log1p(alt) / Math.log1p(ALT_MAX));
     $("altBird").style.left = (pos * 100) + "%";
+    const look = "common|" + outfit;
+    if ($("altBird").dataset.look !== look) { $("altBird").innerHTML = pigeon("common", 34, outfit); $("altBird").dataset.look = look; }
     document.body.style.setProperty("--sky", pos.toFixed(3));
   }
 
@@ -958,16 +998,16 @@
     const ph = flight.phase;
     for (const id of ["stStart", "stPlay", "stBetween", "stDone"]) $(id).hidden = true;
     $("practiceBar").hidden = !practice;
-    if (practice) $("practiceText").textContent = `🗂️ replaying flight #${practice.num} (${niceDate(practice.date)}) · just for fun, doesn't count`;
-    const th = themeFor(playDate()).names;
-    $("qnum").textContent = (practice ? `flight #${practice.num} · practice` : `daily flight #${dayNum}`) + (th.length ? " · " + th.join(" · ") : "");
+    if (practice) $("practiceText").textContent = practice.label ? `${practice.label} · just for fun, doesn't count` : `🗂️ replaying flight #${practice.num} (${niceDate(practice.date)}) · just for fun, doesn't count`;
+    const th = practice && practice.label ? [] : themeFor(playDate()).names;
+    $("qnum").textContent = (practice ? (practice.label || `flight #${practice.num} · practice`) : `daily flight #${dayNum}`) + (th.length ? " · " + th.join(" · ") : "");
     renderAltitude();
     clearInterval(ticker); ticker = null;
     if (db && !(stimsLoaded && qLoaded)) { $("qtext").textContent = "loading…"; $("stStart").hidden = false; $("takeOff").disabled = true; return; }
     $("takeOff").disabled = false;
 
     if (ph === "start") {
-      $("qtext").textContent = practice ? "replay an old flight?" : "ready for takeoff?";
+      $("qtext").textContent = practice ? (practice.label ? `${practice.label}: ${practice.plan.length} question${practice.plan.length === 1 ? "" : "s"}` : "replay an old flight?") : "ready for takeoff?";
       $("stStart").hidden = false;
       return;
     }
@@ -1033,6 +1073,37 @@
     }
   }
 
+  // ----- themed packs & unlimited (practice flights with their own question list) -----
+  const PACKS = [
+    { name: "⚽ Sports pack",     cats: ["athlete", "fifa", "person"] },
+    { name: "🐺 UW pack",         cats: ["seattle", "college", "cs"] },
+    { name: "📱 Internet pack",   cats: ["slang", "meme", "realword"] },
+    { name: "🏠 Roommates pack",  cats: ["apartment", "pab", "person", "mood"] },
+    { name: "🍔 Food & mood pack",cats: ["food", "mood"] },
+    { name: "🎄 Holiday pack",    cats: ["reindeer"] },
+  ];
+  function allQuestions() { return BUILTIN_QUESTIONS.concat(customQs).filter(q => q.cat !== "*"); }
+  function startPack(pack) {
+    const qs = allQuestions().filter(q => pack.cats.includes(q.cat) && answersFor(q.cat).length);
+    startCustom(pack.name, qs.concat(BUILTIN_QUESTIONS.find(q => q.cat === "*")));
+  }
+  function startUnlimited() {
+    const qs = allQuestions().filter(q => answersFor(q.cat).length >= 2).map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(p => p[1]).slice(0, ROUNDS - 1);
+    startCustom("∞ unlimited", qs.concat(BUILTIN_QUESTIONS.find(q => q.cat === "*")));
+  }
+  function startCustom(label, qs) {
+    practice = { date: today, num: dayNum, label, plan: qs.map(q => ({ q: q.q, cat: q.cat })) };
+    flight = { v: 2, phase: "start", qi: 0, startedAt: 0, t0: 0, rounds: [] };
+    renderAll();
+    $("qotd").scrollIntoView({ behavior: "smooth" });
+  }
+  function renderPacks() {
+    const list = $("packList");
+    if (list.children.length) return;
+    const u = document.createElement("button"); u.textContent = "∞ unlimited (random questions)"; u.onclick = startUnlimited; list.append(u);
+    for (const pk of PACKS) { const b = document.createElement("button"); b.textContent = pk.name; b.onclick = () => startPack(pk); list.append(b); }
+  }
+
   // ----- practice: replay a past flight -----
   function startPractice(date) {
     practice = { date, num: dayNumOf(date) };
@@ -1076,7 +1147,15 @@
     P("M35 10.5l5 1.6-5 1.1z", "#ffb37a");
     x.beginPath(); x.arc(31.6, 9.8, 1.3, 0, Math.PI * 2); x.fillStyle = "#111"; x.fill();
     x.strokeStyle = "#3ce0a8"; x.lineWidth = 2.2; x.stroke(new Path2D("M25.5 15c1.5 2 4 3 7 1.6"));
-    if (alt >= 184) P("M25 5l2.5-4 2.5 3 2.5-3 2.5 4z", "#ffd23f");
+    if (OUTFITS[outfit].svg) {
+      const tmp = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tmp.innerHTML = OUTFITS[outfit].svg;
+      for (const el of tmp.children) {
+        x.fillStyle = el.getAttribute("fill") || "transparent";
+        if (el.tagName === "path") { const d = new Path2D(el.getAttribute("d")); if (el.getAttribute("stroke")) { x.strokeStyle = el.getAttribute("stroke"); x.lineWidth = +el.getAttribute("stroke-width"); x.stroke(d); } else x.fill(d); }
+        if (el.tagName === "rect") x.fillRect(+el.getAttribute("x"), +el.getAttribute("y"), +el.getAttribute("width"), +el.getAttribute("height"));
+        if (el.tagName === "circle") { x.beginPath(); x.arc(+el.getAttribute("cx"), +el.getAttribute("cy"), +el.getAttribute("r"), 0, Math.PI * 2); x.fill(); }
+      }
+    } else if (alt >= 184) P("M25 5l2.5-4 2.5 3 2.5-3 2.5 4z", "#ffd23f");
     x.restore();
     x.fillStyle = "#ffd23f"; x.textAlign = "left";
     x.font = "900 54px 'Arial Black', Impact, sans-serif"; x.fillText("PRAKRILLION", 60, 100);
@@ -1268,7 +1347,8 @@
       }
     }
     const added = stims.filter(s => db ? s.owner === uid : true).length;
-    return { best, finds, flights, firsts, rarest, king, perfect, cert, added, streak: streakOf(days), longest: longestStreak(days) };
+    const december = Object.keys(days).some(dt => dt.slice(5, 7) === "12" && days[dt] && Array.isArray(days[dt].rounds) && days[dt].rounds.length);
+    return { best, finds, flights, firsts, rarest, king, perfect, cert, added, december, streak: streakOf(days), longest: longestStreak(days) };
   }
   const BADGES = [
     ["🛫", "First Flight", "finish a daily flight", s => s.flights >= 1],
@@ -1306,6 +1386,22 @@
       const t = document.createElement("b"); t.textContent = name;
       const h = document.createElement("small"); h.textContent = how;
       div.append(i, t, h); $("badgeGrid").append(div);
+    }
+  }
+
+  function renderWardrobe() {
+    const s = computeStats();
+    $("wardGrid").innerHTML = "";
+    for (const [k, o] of Object.entries(OUTFITS)) {
+      const on = o.test(s);
+      const b = document.createElement("button");
+      b.className = "badge outfit" + (on ? " on" : "") + (k === outfit ? " worn" : "");
+      b.disabled = !on;
+      b.innerHTML = `<span class="bi">${on ? pigeon("common", 76, k) : "🔒"}</span><b></b><small></small>`;
+      b.querySelector("b").textContent = o.name + (k === outfit ? " ✓" : "");
+      b.querySelector("small").textContent = on ? (k === outfit ? "wearing" : "tap to wear") : o.how;
+      b.onclick = () => { outfit = k; local.set("prakrillion-outfit", k); renderWardrobe(); renderAltitude(); };
+      $("wardGrid").append(b);
     }
   }
 
@@ -1372,7 +1468,7 @@
     saveQuestions(customQs.concat({ q, cat, added: today }));
   };
 
-  function renderAll() { renderGame(); renderLeaderboard(); renderH2H(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
+  function renderAll() { renderPacks(); renderGame(); renderLeaderboard(); renderH2H(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
 
   // ===== Events =====
   $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today · 🔥 = days in a row"; if (realFlight.phase !== "start") pushScore(); });
@@ -1397,9 +1493,11 @@
   $("makePic").onclick = makePicture;
   $("soundBtn").onclick = () => { soundOn = !soundOn; local.set("prakrillion-sound", soundOn); renderSoundBtn(); sfx("coo"); };
   $("statsBtn").onclick = () => { renderStats(); $("stats").hidden = false; };
+  $("wardBtn").onclick = () => { renderWardrobe(); $("ward").hidden = false; };
+  $("wardClose").onclick = () => { $("ward").hidden = true; };
   $("statsClose").onclick = () => { $("stats").hidden = true; };
-  for (const m of ["how", "stats"]) $(m).addEventListener("click", e => { if (e.target.id === m) $(m).hidden = true; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("how").hidden = true; $("stats").hidden = true; } });
+  for (const m of ["how", "stats", "ward"]) $(m).addEventListener("click", e => { if (e.target.id === m) $(m).hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("how").hidden = true; $("stats").hidden = true; $("ward").hidden = true; } });
   $("nextBtn").onclick = nextRound;
   $("share").onclick = async () => {
     const alt = altitudeOf(realFlight, today);
