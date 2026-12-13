@@ -9,12 +9,12 @@
 <meta property="og:title" content="PRAKRILLION">
 <meta property="og:description" content="7 questions a day. Rarer stims fly your pigeon higher. Can you beat me?">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://maxliston.github.io/prakrillion/">
-<meta property="og:image" content="https://maxliston.github.io/prakrillion/og.png">
+<meta property="og:url" content="https://prakrillion.github.io/">
+<meta property="og:image" content="https://prakrillion.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://maxliston.github.io/prakrillion/og.png">
+<meta name="twitter:image" content="https://prakrillion.github.io/og.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -244,6 +244,18 @@
   .sotd b { color: #ffd23f; font-size: .85rem; letter-spacing: 1px; text-transform: uppercase; }
   .sotd .w { font-family: "Arial Black", Impact, sans-serif; font-size: 1.6rem; }
   .sotd .r { opacity: .75; font-size: .9rem; }
+  .hardrow { margin-top: 12px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .hardrow button { font: inherit; font-weight: 900; padding: 8px 16px; border-radius: 12px; border: 2px solid #ff6b3d; background: #ff6b3d22; color: #ffb39a; cursor: pointer; }
+  .hardrow small { opacity: .7; }
+  .hardtag { color: #ff8a5c; }
+  .vsrank { list-style: none; max-width: 380px; margin: 0 auto 12px; display: grid; gap: 4px; }
+  .vsrank li { display: flex; justify-content: space-between; padding: 6px 12px; border-radius: 10px; background: #ffffff0d; font-weight: 700; }
+  .vsrank li.me { outline: 1px solid var(--lime); }
+  .vsrank li b { color: #ffd23f; }
+  .vswrap { overflow-x: auto; }
+  .suggest { display: block; width: fit-content; margin: 12px auto 0; padding: 10px 16px; border-radius: 12px; background: #c8ff3a22; border: 1px solid #c8ff3a88; color: #e6ff9a; font-weight: 800; text-decoration: none; }
+  .footlinks { text-align: center; margin: 18px 0; font-size: .9rem; opacity: .8; }
+  .footlinks a { color: #c8ff3a; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -282,9 +294,10 @@
     <div class="qtext" id="qtext">loading…</div>
 
     <div id="stStart">
-      <p class="lede">7 questions · 25 seconds each · rarer stims fly you higher</p>
+      <p class="lede" id="lede">7 questions · 25 seconds each · rarer stims fly you higher</p>
       <div id="nameAsk" hidden><input id="startName" placeholder="what should we call your pigeon?" maxlength="30" autocomplete="off" aria-label="your name"></div>
       <button class="main big" id="takeOff">🕊️ TAKE OFF</button>
+      <div class="hardrow"><button id="takeOffHard">🔥 hard mode</button><small>15 seconds · no hints · double meters</small></div>
     </div>
 
     <div id="stPlay" hidden>
@@ -329,6 +342,8 @@
         <li>Every day there's a new flight: <b>7 questions, 25 seconds each</b>.</li>
         <li>Type <b>one stim</b> that fits the question. Get it right and you fly on to the next one. <b>3 wrong tries</b> and the question's gone. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
         <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 🍞 Breadcrumb 10 m, 🕊️ Dove 30 m, 🌆 Rooftop Pigeon 60 m, 👑 King Pigeon 100 m.</li>
+        <li>🌟 Sundays are special: 10 questions from the hardest tags.</li>
+        <li>⚡ Answer in the first 5 seconds for +10 m. 🔥 Hard mode: 15 seconds, no hints, double meters.</li>
         <li>Stuck for 12 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
         <li id="howRarity">Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
         <li class="sharedOnly">🥇 = found it first today. 🔥 = days in a row. Can you get above the Space Needle?</li>
@@ -426,6 +441,7 @@
         <button class="t-clever" data-tier="clever">🧠 Too Clever</button>
       </div>
     </div>
+    <a class="suggest" id="suggestBtn" target="_blank" rel="noopener" hidden></a>
     <div class="hint" id="status" style="opacity:.8;color:var(--zap)"></div>
     <div class="hint">Enter = pra it · rule: swap the first consonants for "pr" (car → prar, yash → prash, saka → praka)</div>
   </section>
@@ -436,6 +452,8 @@
     <div class="trout" id="trOut" aria-live="polite"></div>
     <div class="qbtns"><button id="trCopy">copy</button></div>
   </section>
+
+  <p class="footlinks" id="footLinks" hidden><a id="suggestAny" target="_blank" rel="noopener">💡 suggest a stim</a> · <a href="https://github.com/prakrillion/prakrillion.github.io" target="_blank" rel="noopener">code on GitHub</a></p>
 
   <details class="spoil" id="boardBox">
     <summary id="boardSum">📖 the full prakrillion · every stim</summary>
@@ -538,7 +556,7 @@
     {"id": "seed2-01", "stim": "pressi", "recipe": "pra + Messi", "tier": "common", "cats": ["athlete"], "at": 1797070000001},
     {"id": "seed2-02", "stim": "pronaldo", "recipe": "pra + Ronaldo", "tier": "common", "cats": ["athlete"], "at": 1797070000002},
     {"id": "seed2-03", "stim": "prappe", "recipe": "pra + Mbappé", "tier": "rare", "cats": ["athlete"], "at": 1797070000003},
-    {"id": "seed2-04", "stim": "prodegaard", "recipe": "pra + Ødegaard", "tier": "deep", "cats": ["athlete"], "at": 1797070000004},
+    {"id": "seed2-04", "stim": "prodegaard", "recipe": "pra + Ødegaard (the footballer and the library)", "tier": "deep", "cats": ["athlete", "uw"], "at": 1797070000004},
     {"id": "seed2-05", "stim": "praliba", "recipe": "pra + Saliba", "tier": "deep", "cats": ["athlete"], "at": 1797070000005},
     {"id": "seed2-06", "stim": "price", "recipe": "pra + Declan Rice (already a word)", "tier": "clever", "cats": ["athlete", "realword"], "at": 1797070000006},
     {"id": "seed2-07", "stim": "prellingham", "recipe": "pra + Bellingham", "tier": "rare", "cats": ["athlete"], "at": 1797070000007},
@@ -553,8 +571,8 @@
     {"id": "seed2-16", "stim": "preahawks", "recipe": "pra + Seahawks", "tier": "rare", "cats": ["seattle"], "at": 1797070000016},
     {"id": "seed2-17", "stim": "prusky", "recipe": "pra + Husky", "tier": "common", "cats": ["seattle"], "at": 1797070000017},
     {"id": "seed2-18", "stim": "the prave", "recipe": "pra + the Ave", "tier": "rare", "cats": ["seattle"], "at": 1797070000018},
-    {"id": "seed2-19", "stim": "pred square", "recipe": "pra + Red Square", "tier": "rare", "cats": ["seattle"], "at": 1797070000019},
-    {"id": "seed2-20", "stim": "pruzzallo", "recipe": "pra + Suzzallo", "tier": "deep", "cats": ["seattle"], "at": 1797070000020},
+    {"id": "seed2-19", "stim": "pred square", "recipe": "pra + Red Square", "tier": "rare", "cats": ["seattle", "uw"], "at": 1797070000019},
+    {"id": "seed2-20", "stim": "pruzzallo", "recipe": "pra + Suzzallo", "tier": "deep", "cats": ["seattle", "uw"], "at": 1797070000020},
     {"id": "seed2-21", "stim": "prike place", "recipe": "pra + Pike Place", "tier": "rare", "cats": ["seattle"], "at": 1797070000021},
     {"id": "seed2-22", "stim": "pramazon", "recipe": "pra + Amazon", "tier": "rare", "cats": ["seattle"], "at": 1797070000022},
     {"id": "seed2-23", "stim": "praining", "recipe": "pra + raining, always", "tier": "common", "cats": ["seattle", "mood"], "at": 1797070000023},
@@ -587,7 +605,23 @@
     {"id": "seed2-50", "stim": "pride", "recipe": "pra + ride", "tier": "clever", "cats": ["realword"], "at": 1797070000050},
     {"id": "seed2-51", "stim": "prank", "recipe": "pra + tank", "tier": "clever", "cats": ["realword"], "at": 1797070000051},
     {"id": "seed2-52", "stim": "proof", "recipe": "pra + roof", "tier": "clever", "cats": ["realword"], "at": 1797070000052},
-    {"id": "seed2-53", "stim": "prize", "recipe": "pra + size", "tier": "clever", "cats": ["realword"], "at": 1797070000053}
+    {"id": "seed2-53", "stim": "prize", "recipe": "pra + size", "tier": "clever", "cats": ["realword"], "at": 1797070000053},
+    {"id": "seed3-00", "stim": "prub", "recipe": "pra + the HUB", "tier": "rare", "cats": ["uw"], "at": 1797150000000},
+    {"id": "seed3-01", "stim": "prane hall", "recipe": "pra + Kane Hall", "tier": "deep", "cats": ["uw"], "at": 1797150000001},
+    {"id": "seed3-02", "stim": "prary gates", "recipe": "pra + Mary Gates Hall", "tier": "rare", "cats": ["uw"], "at": 1797150000002},
+    {"id": "seed3-03", "stim": "prenny hall", "recipe": "pra + Denny Hall", "tier": "deep", "cats": ["uw"], "at": 1797150000003},
+    {"id": "seed3-04", "stim": "prima", "recipe": "pra + the IMA", "tier": "rare", "cats": ["uw"], "at": 1797150000004},
+    {"id": "seed3-05", "stim": "prates center", "recipe": "pra + the Gates Center", "tier": "rare", "cats": ["uw", "cs"], "at": 1797150000005},
+    {"id": "seed3-06", "stim": "the prad", "recipe": "pra + the Quad", "tier": "deep", "cats": ["uw"], "at": 1797150000006},
+    {"id": "seed3-07", "stim": "prumheller fountain", "recipe": "pra + Drumheller Fountain", "tier": "krill", "cats": ["uw"], "at": 1797150000007},
+    {"id": "seed3-08", "stim": "pralc", "recipe": "pra + calc", "tier": "common", "cats": ["class", "college"], "at": 1797150000008},
+    {"id": "seed3-09", "stim": "prem", "recipe": "pra + chem", "tier": "rare", "cats": ["class", "college"], "at": 1797150000009},
+    {"id": "seed3-10", "stim": "prysics", "recipe": "pra + physics", "tier": "rare", "cats": ["class", "college"], "at": 1797150000010},
+    {"id": "seed3-11", "stim": "prinfo", "recipe": "pra + info (the major)", "tier": "school", "cats": ["class", "college"], "at": 1797150000011},
+    {"id": "seed3-12", "stim": "prath", "recipe": "pra + math", "tier": "common", "cats": ["class", "college"], "at": 1797150000012},
+    {"id": "seed3-13", "stim": "prio", "recipe": "pra + bio", "tier": "rare", "cats": ["class", "college"], "at": 1797150000013},
+    {"id": "seed3-14", "stim": "precon", "recipe": "pra + econ", "tier": "deep", "cats": ["class", "college"], "at": 1797150000014},
+    {"id": "seed3-15", "stim": "prenglish", "recipe": "pra + English", "tier": "common", "cats": ["class", "college"], "at": 1797150000015}
   ];
   const RANDOM_WORDS = [
     "car", "taco", "salad", "monday", "lebron", "tesla", "laptop", "nap", "gym", "pizza", "calc", "midterm",
@@ -640,10 +674,11 @@
   let stims = (() => {
     const saved = local.get("prakrillion-v3");
     if (!Array.isArray(saved)) return SEED.slice();
-    const have = new Set(saved.map(x => x.id));
-    return saved.concat(SEED.filter(x => !have.has(x.id)));
+    // built-in stims always come from the latest list (unless you edited one); your own additions stay
+    const byId = new Map(saved.map(x => [x.id, x])), seedIds = new Set(SEED.map(x => x.id));
+    return saved.filter(x => !seedIds.has(x.id)).concat(SEED.map(x => (byId.get(x.id) || {}).edited ? byId.get(x.id) : x));
   })();
-  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}];
+  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}, {"added": "2026-12-13", "cat": "uw", "q": "Name a pra'd UW building or spot"}, {"added": "2026-12-13", "cat": "class", "q": "Name a pra'd class"}];
   let customQs = SEED_QUESTIONS.slice();                    // {q, cat, added} from config/questions (owner-managed)
   let scoreDocs = {};                   // scores/<person> -> {name, days: {date: {found, gaveUp, pts, total}}}
   let db = null, readOnly = false, isOwner = false, uid = null;
@@ -711,7 +746,21 @@
     $("rate").hidden = true; $("tagBox").hidden = true;
     $("recipe").textContent = "ranked. next.";
     $("word").value = ""; $("custom").value = ""; $("word").focus();
-    saveNewStim(item);
+    const ok = await saveNewStim(item);
+    if (ok && !db) showSuggest(item);
+  }
+  // website: stims you make only live on your device, so offer to send them to Max (opens a GitHub suggestion)
+  const REPO = "https://github.com/prakrillion/prakrillion.github.io";
+  function suggestUrl(item) {
+    if (!item) return REPO + "/issues/new?title=" + encodeURIComponent("Stim suggestion: ") +
+      "&body=" + encodeURIComponent("stim: \nwhere it comes from (pra + ...): \ntier (common / rare / one in a prakrillion / deep cut / schooler / too clever): \ntags: \nsuggested by: " + myName());
+    return REPO + "/issues/new?title=" + encodeURIComponent("Stim suggestion: " + item.stim) + "&body=" + encodeURIComponent(
+      `stim: ${item.stim}\nwhere it comes from: ${item.recipe || ""}\ntier: ${(TIERS[item.tier] || TIERS.common).name}\ntags: ${(item.cats || []).map(c => "#" + c).join(" ")}\nsuggested by: ${myName()}`);
+  }
+  function showSuggest(item) {
+    $("suggestBtn").href = suggestUrl(item);
+    $("suggestBtn").textContent = `💡 suggest "${item.stim}" for everyone`;
+    $("suggestBtn").hidden = false;
   }
 
   // add a stim to my own list (shared board) or this browser
@@ -754,7 +803,7 @@
         await db.collection("stimsby").doc(s.owner).set({ items });
       } catch { setStatus("couldn't save that edit."); }
     } else {
-      stims = stims.map(x => x === s ? { ...x, ...changes } : x);
+      stims = stims.map(x => x === s ? { ...x, ...changes, edited: true } : x);
       local.set("prakrillion-v3", stims);
     }
     editingId = null;
@@ -850,7 +899,7 @@
   }
 
   // ===== Daily Flight: 7 timed questions, rarer stims fly you higher =====
-  const ROUNDS = 7, ROUND_SECS = 25, HINT_AFTER = 12, STRIKES = 3, RARITY_MIN_PLAYERS = 3;
+  const ROUNDS = 7, SUNDAY_ROUNDS = 10, ROUND_SECS = 25, HARD_SECS = 15, HINT_AFTER = 12, STRIKES = 3, SPEED_SECS = 5, SPEED_BONUS = 10, RARITY_MIN_PLAYERS = 3;
   const PTS = { common: 10, school: 20, rare: 30, deep: 60, clever: 60, krill: 100 };   // 1 pt = 1 m of altitude
   // game-side names for each rarity (the board keeps its own tier names)
   const BIRD = { common: "🍞 Breadcrumb", school: "🎒 Schooler", rare: "🕊️ Dove", deep: "🌆 Rooftop Pigeon", clever: "🧠 Too Clever", krill: "👑 King Pigeon" };
@@ -912,10 +961,10 @@
       q: String(r.q || ""), cat: r.cat, hint: typeof r.hint === "string" ? r.hint : "",
       ...(["timer", "skip", "strikes"].includes(r.ended) ? { ended: r.ended } : {}),
       strikes: Math.min(STRIKES, Math.max(0, Number(r.strikes) || 0)),
-      found: Array.isArray(r.found) ? r.found.filter(x => x && x.sp).map(x => ({ sp: String(x.sp), at: Number(x.at) || 0, ...(x.hint ? { hint: true } : {}) })) : [],
+      found: Array.isArray(r.found) ? r.found.filter(x => x && x.sp).map(x => ({ sp: String(x.sp), at: Number(x.at) || 0, ...(x.hint ? { hint: true } : {}), ...(x.fast ? { fast: true } : {}), ...(x.hard ? { hard: true } : {}) })) : [],
     }));
     const phase = ["start", "play", "between", "done"].includes(f.phase) ? f.phase : "start";
-    return { v: 2, phase, qi: Math.max(0, Math.min(Number(f.qi) || 0, rounds.length)), startedAt: Number(f.startedAt) || 0, t0: Number(f.t0) || 0, rounds };
+    return { v: 2, phase, qi: Math.max(0, Math.min(Number(f.qi) || 0, rounds.length)), startedAt: Number(f.startedAt) || 0, t0: Number(f.t0) || 0, rounds, ...(f.hard ? { hard: true } : {}) };
   }
   const round = () => flight.rounds[flight.qi];
   const progress = f => (f.phase === "done" ? 100 : 0) + f.qi * 10 + (f.phase === "between" ? 5 : 0) + f.rounds.reduce((n, r) => n + r.found.length, 0) / 100;
@@ -940,7 +989,7 @@
     if (dow === 1) { t.names.push("😤 Mood Monday"); t.cats.push("mood"); }
     if (dow === 3) { t.names.push("📚 Study Wednesday"); t.cats.push("college"); }
     if (dow === 5) { t.names.push("🏈 Football Friday"); t.cats.push("athlete", "person"); }
-    if (dow === 0) { t.names.push("🍔 Food Sunday"); t.cats.push("food"); }
+    if (dow === 0) { t.names.push("🌟 Sunday special"); t.sunday = true; }
     return t;
   }
   // a day's 7 questions: themed ones first, then picks by the date (ones with answers first), then "any stim" as the finale
@@ -951,6 +1000,12 @@
     const withAns = pool.filter(q => answersFor(q.cat).length >= 2), rest = pool.filter(q => !withAns.includes(q));
     const shuffle = a => a.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
     const theme = themeFor(date);
+    if (theme.sunday) {
+      // 🌟 Sunday special: 10 questions, the hardest tags (highest average meters) first
+      const avg = q => { const a = answersFor(q.cat); return a.reduce((n, x) => n + PTS[x.tier], 0) / a.length; };
+      const hard = shuffle(withAns).sort((a, b) => avg(b) - avg(a)).slice(0, SUNDAY_ROUNDS - 1);
+      return shuffle(hard).concat(BUILTIN_QUESTIONS.find(q => q.cat === "*")).map(q => ({ q: q.q, cat: q.cat }));
+    }
     const themed = shuffle(pool.filter(q => theme.cats.includes(q.cat) && answersFor(q.cat).length >= 1));
     const chosen = [...new Set(themed.concat(shuffle(withAns), shuffle(rest)))].slice(0, ROUNDS - 1);
     return chosen.concat(BUILTIN_QUESTIONS.find(q => q.cat === "*")).map(q => ({ q: q.q, cat: q.cat }));
@@ -997,7 +1052,8 @@
     const frac = hits / players;
     return { tier: frac >= .6 ? "common" : frac >= .35 ? "rare" : frac >= .15 ? "deep" : "krill", voted: true, players, hits, pct };
   }
-  const findPts = (date, cat, f) => Math.round((PTS[rarity(date, cat, f.sp).tier] + (certified(f.sp) ? CERT_BONUS : 0)) * (f.hint ? .5 : 1));
+  // meters for one find: rarity (+⭐ bonus), half with a hint, double in 🔥 hard mode, +10 for ⚡ answering in the first 5 s
+  const findPts = (date, cat, f) => Math.round((PTS[rarity(date, cat, f.sp).tier] + (certified(f.sp) ? CERT_BONUS : 0)) * (f.hint ? .5 : 1) * (f.hard ? 2 : 1)) + (f.fast ? SPEED_BONUS : 0);
   const altitudeOf = (d, date) => d ? d.rounds.reduce((n, r) => n + r.found.reduce((m, f) => m + findPts(date, r.cat, f), 0), 0) : 0;
   const milestone = alt => MILESTONES.filter(m => alt >= m[0]).pop()[1];
 
@@ -1031,7 +1087,7 @@
 
   // ----- game actions -----
   function saveFlight() { if (practice) return; local.set(saveKey, realFlight); pushScore(); }
-  function takeOff() {
+  function takeOff(hard) {
     if (db && !(stimsLoaded && qLoaded)) return;
     if (!practice && !$("name").value.trim()) {
       const nm = $("startName").value.trim().slice(0, 30);
@@ -1039,7 +1095,7 @@
       $("name").value = nm; local.set("prakrillion-name", nm);
     }
     const plan = practice ? (practice.plan || flightPlanFor(practice.date)) : pickFlight(today);
-    flight = { v: 2, phase: "play", qi: 0, startedAt: Date.now(), t0: Date.now(), rounds: plan.map(q => ({ ...q, hint: "", found: [] })) };
+    flight = { v: 2, phase: "play", qi: 0, startedAt: Date.now(), t0: Date.now(), rounds: plan.map(q => ({ ...q, hint: "", found: [] })), ...(hard === true ? { hard: true } : {}) };
     if (!practice) realFlight = flight;
     sfx("flap"); saveFlight(); renderGame(); renderLocks(); $("guess").focus();
   }
@@ -1058,7 +1114,8 @@
     saveFlight(); renderGame(); renderLocks(); renderChallenge();
     if (flight.phase === "play") $("guess").focus();
   }
-  const timeLeft = () => Math.max(0, ROUND_SECS - (Date.now() - flight.startedAt) / 1000);
+  const roundSecs = () => flight.hard ? HARD_SECS : ROUND_SECS;
+  const timeLeft = () => Math.max(0, roundSecs() - (Date.now() - flight.startedAt) / 1000);
   const sinceProgress = () => (Date.now() - Math.max(flight.startedAt, ...round().found.map(f => f.at))) / 1000;
 
   function useHint() {
@@ -1105,12 +1162,13 @@
       return feedback("so close… that one has to be spelled exactly 👀", "#ffd23f");
     if (!hit) hit = open.find(a => !a.strict && a.k.length >= 5 && lev(a.k, g) <= 1);
     if (hit) {
-      const f = { sp: hit.sp, at: Date.now(), ...(r.hint === hit.sp ? { hint: true } : {}) };
+      const fast = (Date.now() - flight.startedAt) / 1000 <= SPEED_SECS;
+      const f = { sp: hit.sp, at: Date.now(), ...(r.hint === hit.sp ? { hint: true } : {}), ...(fast ? { fast: true } : {}), ...(flight.hard ? { hard: true } : {}) };
       r.found.push(f);
       const rr = rarity(playDate(), r.cat, hit.sp);
       const fixed = hit.k !== g ? ` (autocorrected to ${hit.stim})` : "";
       const first = !practice && isFirst(r.cat, hit.sp) ? " 🥇 first today!" : "";
-      feedback(`${hit.stim}! ${BIRD[rr.tier]}${certified(hit.sp) ? " ⭐ Pranav-certified" : ""} +${findPts(playDate(), r.cat, f)} m${f.hint ? " (hint: half)" : ""}${fixed}${first}`, COLORS[rr.tier]);
+      feedback(`${hit.stim}! ${BIRD[rr.tier]}${certified(hit.sp) ? " ⭐ Pranav-certified" : ""} +${findPts(playDate(), r.cat, f)} m${f.hint ? " (hint: half)" : ""}${f.hard ? " 🔥×2" : ""}${f.fast ? " ⚡ speed bonus" : ""}${fixed}${first}`, COLORS[rr.tier]);
       sfx(rr.tier === "krill" ? "king" : "coo");
       saveFlight();
       $("guess").disabled = true;
@@ -1141,6 +1199,7 @@
     const review = db && !isOwner;
     const ok = await saveNewStim({ stim: p.stim, recipe: "added mid-flight", tier: "common", cats: p.cat === "*" ? [] : [p.cat],
       by: $("name").value.trim().slice(0, 30), at: Date.now(), ...(review ? { pending: true } : {}) });
+    if (ok && !db) showSuggest({ stim: p.stim, recipe: "", tier: "common", cats: p.cat === "*" ? [] : [p.cat] });
     if (ok) feedback(review ? `sent ${p.stim} for review! it'll count once the owner approves it.` : `added ${p.stim}! it counts for everyone else now (and for you tomorrow).`, "#3ce0a8");
   }
 
@@ -1190,6 +1249,8 @@
     if (ph === "start") {
       $("qtext").textContent = practice ? (practice.label ? `${practice.label}: ${practice.plan.length} question${practice.plan.length === 1 ? "" : "s"}` : "replay an old flight?") : "ready for takeoff?";
       $("stStart").hidden = false;
+      const nq = practice ? (practice.plan ? practice.plan.length : flightPlanFor(practice.date).length) : pickFlight(today).length;
+      $("lede").textContent = `${nq} questions · 25 seconds each · rarer stims fly you higher` + (!practice && themeFor(today).sunday ? " · 🌟 Sunday special: the hardest tags" : "");
       $("nameAsk").hidden = !!practice || !!$("name").value.trim();
       return;
     }
@@ -1230,7 +1291,7 @@
 
     const r = round();
     $("qtext").textContent = r.q;
-    $("roundNum").textContent = `question ${flight.qi + 1} of ${flight.rounds.length}`;
+    $("roundNum").innerHTML = `question ${flight.qi + 1} of ${flight.rounds.length}` + (flight.hard ? ` <span class="hardtag">🔥 hard</span>` : "");
     const all = answersFor(r.cat);
     $("found").textContent = r.found.length;
     $("strikes").textContent = "❌".repeat(r.strikes || 0) + "⚪".repeat(STRIKES - (r.strikes || 0)) + " tries";
@@ -1241,11 +1302,11 @@
       $("slots").innerHTML = "";
       for (const a of all) $("slots").append(chip(a, r, false));
       if (!all.length) $("slots").innerHTML = `<span class="empty">no stims tagged for this one yet. skip it, or add some!</span>`;
-      const canHint = () => !r.hint && sinceProgress() >= HINT_AFTER && all.some(a => !a.strict && !r.found.some(f => f.sp === a.sp));
+      const canHint = () => !flight.hard && !r.hint && sinceProgress() >= HINT_AFTER && all.some(a => !a.strict && !r.found.some(f => f.sp === a.sp));
       const tick = () => {
         const left = timeLeft();
         $("timer").textContent = Math.ceil(left) + "s";
-        $("timeBar").style.width = (left / ROUND_SECS * 100) + "%";
+        $("timeBar").style.width = (left / roundSecs() * 100) + "%";
         $("timeBar").classList.toggle("low", left < 10);
         $("hintBtn").hidden = !canHint();
         if (left <= 0) endRound(true);
@@ -1268,53 +1329,86 @@
   // ----- challenge links: your answers ride along in the link, so it works without a database -----
   const b64 = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const unb64 = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
-  let challenge = null;   // {d: date, n: name, r: [[cat, stim, hint?], ...]}
+  // a group challenge: {d: date, p: [{n: name, r: [[cat, stim, hint, fast, hard], ...]}]}
+  // every time someone plays it and passes it on, they're added to the group
+  const MAX_GROUP = 12;
+  function cleanChallenge(c) {
+    if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.d)) return null;
+    const players = Array.isArray(c.p) ? c.p : (Array.isArray(c.r) ? [{ n: c.n, r: c.r }] : []);   // old one-person links
+    const p = players.filter(x => x && Array.isArray(x.r)).slice(0, MAX_GROUP).map(x => ({
+      n: String(x.n || "a friend").slice(0, 30),
+      r: x.r.filter(y => Array.isArray(y)).slice(0, 12).map(y => [String(y[0] || ""), String(y[1] || "").slice(0, 60), !!y[2], !!y[3], !!y[4]]),
+    }));
+    return p.length ? { d: c.d, p } : null;
+  }
+  const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  let challenge = cleanChallenge(local.get("prakrillion-challenge"));
   try {
     const m = location.hash.match(/^#c=([\w-]+)/);
     if (m) {
-      const c = JSON.parse(unb64(m[1]));
-      if (c && /^\d{4}-\d{2}-\d{2}$/.test(c.d) && Array.isArray(c.r)) {
-        challenge = { d: c.d, n: String(c.n || "a friend").slice(0, 30), r: c.r.filter(x => Array.isArray(x)).slice(0, 10).map(x => [String(x[0] || ""), String(x[1] || "").slice(0, 60), !!x[2]]) };
+      const c = cleanChallenge(JSON.parse(unb64(m[1])));
+      if (c) {
+        // same flight as the one I already had? merge the groups (newer results win)
+        if (challenge && challenge.d === c.d) {
+          const merged = challenge.p.filter(x => !c.p.some(y => sameName(x.n, y.n))).concat(c.p);
+          challenge = { d: c.d, p: merged.slice(-MAX_GROUP) };
+        } else challenge = c;
         local.set("prakrillion-challenge", challenge);
       }
       try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-    } else challenge = local.get("prakrillion-challenge");
-  } catch { challenge = null; }
-  const theirPts = (c, row) => row[1] ? findPts(c.d, row[0], { sp: row[1], hint: row[2] }) : 0;
-  const theirAlt = c => c.r.reduce((n, row) => n + theirPts(c, row), 0);
+    }
+  } catch {}
+  const rowPts = (d, row) => row[1] ? findPts(d, row[0], { sp: row[1], hint: row[2], fast: row[3], hard: row[4] }) : 0;
+  const playerAlt = (d, pl) => pl.r.reduce((n, row) => n + rowPts(d, row), 0);
+  const myName = () => $("name").value.trim().slice(0, 30) || "me";
+  const othersIn = c => c.p.filter(x => !sameName(x.n, myName()));
   function challengeLink() {
-    const c = { d: today, n: $("name").value.trim().slice(0, 30) || "a friend",
-      r: realFlight.rounds.map(r => [r.cat, r.found[0] ? r.found[0].sp : "", r.found[0] && r.found[0].hint ? 1 : 0]) };
-    return location.origin + location.pathname + "#c=" + b64(JSON.stringify(c));
+    const me = { n: myName(), r: realFlight.rounds.map(r => { const f = r.found[0]; return [r.cat, f ? f.sp : "", f && f.hint ? 1 : 0, f && f.fast ? 1 : 0, f && f.hard ? 1 : 0]; }) };
+    const pack = pl => ({ n: pl.n, r: pl.r.map(x => [x[0], x[1], x[2] ? 1 : 0, x[3] ? 1 : 0, x[4] ? 1 : 0]) });
+    const group = challenge && challenge.d === today ? othersIn(challenge).map(pack) : [];
+    return location.origin + location.pathname + "#c=" + b64(JSON.stringify({ d: today, p: group.concat(me).slice(-MAX_GROUP) }));
   }
   function renderChallenge() {
-    const c = challenge, on = !!c && c.d <= today && c.d >= shiftDate(today, -30);
+    const c = challenge, on = !!c && c.d <= today && c.d >= shiftDate(today, -30) && othersIn(c).length > 0;
     $("vsBar").hidden = !on || (practice && practice.date !== c.d);
+    $("challengeBtn").textContent = on && c.d === today ? "⚔️ send the group link" : "⚔️ challenge friends";
     if (!on) { $("vsOut").innerHTML = ""; return; }
-    const isToday = c.d === today;
-    $("vsText").textContent = `⚔️ ${c.n} flew ${theirAlt(c)} m on flight #${dayNumOf(c.d)}${isToday ? "" : ` (${niceDate(c.d)})`}. beat them!`;
+    const others = othersIn(c), isToday = c.d === today;
+    const top = others.map(pl => ({ n: pl.n, alt: playerAlt(c.d, pl) })).sort((a, b) => b.alt - a.alt)[0];
+    $("vsText").textContent = others.length === 1
+      ? `⚔️ ${top.n} flew ${top.alt} m on flight #${dayNumOf(c.d)}${isToday ? "" : ` (${niceDate(c.d)})`}. beat them!`
+      : `⚔️ ${others.length} pigeons flew flight #${dayNumOf(c.d)}${isToday ? "" : ` (${niceDate(c.d)})`} · top: ${top.n} ${top.alt} m. beat them!`;
     $("vsPlay").hidden = isToday || (practice && practice.date === c.d);
-    // the comparison, once you've landed that same flight
     $("vsOut").innerHTML = "";
     if (flight.phase !== "done" || playDate() !== c.d) return;
+    // everyone, ranked
+    const meRows = flight.rounds.map(r => { const f = r.found[0]; return [r.cat, f ? f.sp : "", f && f.hint, f && f.fast, f && f.hard]; });
+    const people = [{ n: "you", me: true, r: meRows }].concat(others).map(pl => ({ ...pl, alt: playerAlt(c.d, pl) }));
+    const ranked = people.slice().sort((a, b) => b.alt - a.alt);
+    const h = document.createElement("h3"); h.className = "vsh"; h.textContent = others.length === 1 ? `⚔️ you vs ${others[0].n}` : `⚔️ group challenge · ${people.length} pigeons`;
+    const ol = document.createElement("ol"); ol.className = "vsrank";
+    ranked.forEach((pl, i) => {
+      const li = document.createElement("li"); if (pl.me) li.className = "me";
+      const a = document.createElement("span"); a.textContent = `${i === 0 ? "👑 " : ""}${pl.n}`;
+      const b = document.createElement("b"); b.textContent = `${pl.alt} m`;
+      li.append(a, b); ol.append(li);
+    });
+    // question by question
+    const wrap = document.createElement("div"); wrap.className = "vswrap";
     const tbl = document.createElement("table"); tbl.className = "h2ht";
-    const head = tbl.insertRow(); ["question", "you", c.n].forEach(t => { const th = document.createElement("th"); th.textContent = t; head.append(th); });
-    let mine = 0, theirs = 0;
+    const head = tbl.insertRow(); ["question"].concat(people.map(pl => pl.n)).forEach(t => { const th = document.createElement("th"); th.textContent = t; head.append(th); });
+    const stimName = (cat, sp) => { const hit = answersFor(cat).find(x => x.sp === sp); return hit ? hit.stim : sp; };
     for (const r of flight.rounds) {
-      const row = c.r.find(x => x[0] === r.cat) || [r.cat, "", false];
-      const a = r.found.reduce((n, f) => n + findPts(c.d, r.cat, f), 0), b = theirPts(c, row);
-      mine += a; theirs += b;
-      const nameOfStim = sp => { const hit = answersFor(r.cat).find(x => x.sp === sp); return hit ? hit.stim : sp; };
+      const cells = people.map(pl => { const row = pl.r.find(x => x[0] === r.cat) || [r.cat, ""]; return { row, pts: rowPts(c.d, row) }; });
+      const best = Math.max(...cells.map(x => x.pts));
       const tr = tbl.insertRow();
-      [r.q, `${r.found[0] ? nameOfStim(r.found[0].sp) : "–"} · ${a} m${a > b ? " 👑" : ""}`, `${row[1] ? nameOfStim(row[1]) : "–"} · ${b} m${b > a ? " 👑" : ""}`]
-        .forEach(t => { const td = tr.insertCell(); td.textContent = t; });
+      tr.insertCell().textContent = r.q;
+      for (const x of cells) tr.insertCell().textContent = `${x.row[1] ? stimName(r.cat, x.row[1]) : "–"} · ${x.pts} m${x.pts === best && best > 0 ? " 👑" : ""}`;
     }
-    const tot = tbl.insertRow(); tot.className = "tot";
-    ["total", `${mine} m`, `${theirs} m`].forEach(t => { const td = tot.insertCell(); td.textContent = t; });
+    wrap.append(tbl);
     const v = document.createElement("p"); v.className = "verdict";
-    v.textContent = mine === theirs ? "🤝 dead even." : mine > theirs ? `🕊️ you beat ${c.n}!` : `🪶 ${c.n} wins this one.`;
-    const h = document.createElement("h3"); h.className = "vsh"; h.textContent = `⚔️ you vs ${c.n}`;
-    $("vsOut").append(h, tbl, v);
+    v.textContent = ranked[0].me ? (ranked[1] && ranked[1].alt === ranked[0].alt ? "🤝 tied for first!" : "🕊️ you're on top!") : `🪶 ${ranked[0].n} is on top. send the group link so they see your score.`;
+    $("vsOut").append(h, ol, wrap, v);
   }
 
   // ----- themed packs & unlimited (practice flights with their own question list) -----
@@ -1475,6 +1569,8 @@
   function renderLeaderboard() {
     $("lbSection").hidden = !db;
     $("howRarity").hidden = !db;
+    $("footLinks").hidden = !!db;
+    $("suggestAny").href = suggestUrl(null);
     for (const el of document.querySelectorAll(".sharedOnly")) el.hidden = !db;
     if (!db) {
       $("lbToday").innerHTML = `<li class="empty">the leaderboard lives on the shared site</li>`;
@@ -1753,8 +1849,9 @@
 
   // ===== Events =====
   $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today · 🔥 = days in a row"; if (realFlight.phase !== "start") pushScore(); });
-  $("takeOff").onclick = takeOff;
-  $("startName").addEventListener("keydown", e => { if (e.key === "Enter") takeOff(); });
+  $("takeOff").onclick = () => takeOff(false);
+  $("takeOffHard").onclick = () => takeOff(true);
+  $("startName").addEventListener("keydown", e => { if (e.key === "Enter") takeOff(false); });
   $("boardBox").addEventListener("toggle", () => { if (boardLocked() && $("boardBox").open) $("boardBox").open = false; });
   $("guessBtn").onclick = guess;
   $("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
@@ -1776,7 +1873,8 @@
   $("makePic").onclick = makePicture;
   $("challengeBtn").onclick = async () => {
     const url = challengeLink(), alt = altitudeOf(realFlight, today);
-    const text = `I flew ${alt} m on PRAKRILLION flight #${dayNum} 🕊️ can you beat me?`;
+    const n = challenge && challenge.d === today ? othersIn(challenge).length : 0;
+    const text = n ? `${n + 1} pigeons have flown PRAKRILLION flight #${dayNum}. I got ${alt} m 🕊️ add yourself:` : `I flew ${alt} m on PRAKRILLION flight #${dayNum} 🕊️ can you beat me?`;
     try {
       if (navigator.share) { await navigator.share({ title: "PRAKRILLION", text, url }); return; }
       await navigator.clipboard.writeText(text + " " + url);
@@ -1801,7 +1899,7 @@
   $("nextBtn").onclick = nextRound;
   $("share").onclick = async () => {
     const alt = altitudeOf(realFlight, today);
-    const text = `PRAKRILLION flight #${dayNum} 🕊️ ${alt} m (${milestone(alt)})\n` +
+    const text = `PRAKRILLION flight #${dayNum}${realFlight.hard ? " 🔥hard" : ""} 🕊️ ${alt} m (${milestone(alt)})\n` +
       realFlight.rounds.map(r => r.found.length ? r.found.map(f => SHARE[rarity(today, r.cat, f.sp).tier]).join("") : "⬛").join(" ");
     try { await navigator.clipboard.writeText(text); $("shareMsg").textContent = "copied! paste it in the group chat."; }
     catch { $("shareMsg").textContent = text; }
