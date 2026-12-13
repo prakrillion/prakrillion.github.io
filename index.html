@@ -628,7 +628,34 @@
     {"id": "seed4-03", "stim": "prostco", "recipe": "pra + Costco", "tier": "rare", "cats": ["hangout"], "at": 1797160000003},
     {"id": "seed4-04", "stim": "proober", "recipe": "pra + Uber", "tier": "rare", "cats": ["hangout"], "at": 1797160000004},
     {"id": "seed4-05", "stim": "proritos", "recipe": "pra + Doritos", "tier": "rare", "cats": ["hangout"], "at": 1797160000005},
-    {"id": "seed4-06", "stim": "prenmo me", "recipe": "pra + Venmo me", "tier": "deep", "cats": ["hangout"], "at": 1797160000006}
+    {"id": "seed4-06", "stim": "prenmo me", "recipe": "pra + Venmo me", "tier": "deep", "cats": ["hangout"], "at": 1797160000006},
+    {"id": "seed5-00", "stim": "prerry hall", "recipe": "pra + Terry Hall", "tier": "school", "cats": ["uw", "dorm"], "at": 1797170000000},
+    {"id": "seed5-01", "stim": "prander hall", "recipe": "pra + Lander Hall", "tier": "school", "cats": ["uw", "dorm"], "at": 1797170000001},
+    {"id": "seed5-02", "stim": "pracmahon", "recipe": "pra + McMahon Hall", "tier": "school", "cats": ["uw", "dorm"], "at": 1797170000002},
+    {"id": "seed5-03", "stim": "proplar", "recipe": "pra + Poplar Hall", "tier": "deep", "cats": ["uw", "dorm"], "at": 1797170000003},
+    {"id": "seed5-04", "stim": "prillow", "recipe": "pra + Willow Hall", "tier": "deep", "cats": ["uw", "dorm"], "at": 1797170000004},
+    {"id": "seed5-05", "stim": "praple", "recipe": "pra + Maple Hall", "tier": "school", "cats": ["uw", "dorm"], "at": 1797170000005},
+    {"id": "seed5-06", "stim": "praggett", "recipe": "pra + Haggett Hall", "tier": "deep", "cats": ["uw", "dorm"], "at": 1797170000006},
+    {"id": "seed5-07", "stim": "prusky stadium", "recipe": "pra + Husky Stadium", "tier": "rare", "cats": ["uw"], "at": 1797170000007},
+    {"id": "seed5-08", "stim": "prallen library", "recipe": "pra + Allen Library", "tier": "rare", "cats": ["uw"], "at": 1797170000008},
+    {"id": "seed5-09", "stim": "pru village", "recipe": "pra + U Village", "tier": "rare", "cats": ["uw", "seattle"], "at": 1797170000009},
+    {"id": "seed5-10", "stim": "praul allen school", "recipe": "pra + the Paul Allen School (CSE)", "tier": "rare", "cats": ["uw", "cs"], "at": 1797170000010},
+    {"id": "seed5-11", "stim": "prurke museum", "recipe": "pra + the Burke Museum", "tier": "deep", "cats": ["uw"], "at": 1797170000011},
+    {"id": "seed5-12", "stim": "prurke-gilman trail", "recipe": "pra + the Burke-Gilman Trail", "tier": "deep", "cats": ["uw", "seattle"], "at": 1797170000012},
+    {"id": "seed5-13", "stim": "prontlake cut", "recipe": "pra + the Montlake Cut", "tier": "deep", "cats": ["uw", "seattle"], "at": 1797170000013},
+    {"id": "seed5-14", "stim": "prec ed", "recipe": "pra + Hec Ed Pavilion", "tier": "krill", "cats": ["uw"], "at": 1797170000014},
+    {"id": "seed5-15", "stim": "prubs", "recipe": "pra + Dubs, the husky mascot", "tier": "krill", "cats": ["uw"], "at": 1797170000015},
+    {"id": "seed5-16", "stim": "pragliacci", "recipe": "pra + Pagliacci Pizza", "tier": "rare", "cats": ["food", "seattlefood"], "at": 1797170000016},
+    {"id": "seed5-17", "stim": "prod pizza", "recipe": "pra + MOD Pizza", "tier": "rare", "cats": ["food", "seattlefood"], "at": 1797170000017},
+    {"id": "seed5-18", "stim": "prin tai fung", "recipe": "pra + Din Tai Fung", "tier": "rare", "cats": ["food", "seattlefood"], "at": 1797170000018},
+    {"id": "seed5-19", "stim": "prai tom", "recipe": "pra + Thai Tom", "tier": "deep", "cats": ["food", "seattlefood"], "at": 1797170000019},
+    {"id": "seed5-20", "stim": "predars", "recipe": "pra + Cedars on Brooklyn", "tier": "deep", "cats": ["food", "seattlefood"], "at": 1797170000020},
+    {"id": "seed5-21", "stim": "praco time", "recipe": "pra + Taco Time (doubles with praco bell)", "tier": "clever", "cats": ["food", "seattlefood"], "at": 1797170000021},
+    {"id": "seed5-22", "stim": "prarbucks", "recipe": "pra + Starbucks", "tier": "common", "cats": ["food", "seattlefood"], "at": 1797170000022},
+    {"id": "seed5-23", "stim": "prolly moon's", "recipe": "pra + Molly Moon's", "tier": "rare", "cats": ["food", "seattlefood"], "at": 1797170000023},
+    {"id": "seed5-24", "stim": "priroshky priroshky", "recipe": "pra + Piroshky Piroshky", "tier": "krill", "cats": ["food", "seattlefood"], "at": 1797170000024},
+    {"id": "seed5-25", "stim": "pranlis", "recipe": "pra + Canlis", "tier": "krill", "cats": ["food", "seattlefood"], "at": 1797170000025},
+    {"id": "seed5-26", "stim": "pricks", "recipe": "pra + Dick's Drive-In", "tier": "school", "cats": ["food", "seattlefood"], "at": 1797170000026}
   ];
   const RANDOM_WORDS = [
     "car", "taco", "salad", "monday", "lebron", "tesla", "laptop", "nap", "gym", "pizza", "calc", "midterm",
@@ -685,7 +712,7 @@
     const byId = new Map(saved.map(x => [x.id, x])), seedIds = new Set(SEED.map(x => x.id));
     return saved.filter(x => !seedIds.has(x.id)).concat(SEED.map(x => (byId.get(x.id) || {}).edited ? byId.get(x.id) : x));
   })();
-  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}, {"added": "2026-12-13", "cat": "uw", "q": "Name a pra'd UW building or spot"}, {"added": "2026-12-13", "cat": "class", "q": "Name a pra'd class"}, {"added": "2026-12-13", "cat": "hangout", "q": "Name a pra'd thing the group does"}];
+  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}, {"added": "2026-12-13", "cat": "uw", "q": "Name a pra'd UW building or spot"}, {"added": "2026-12-13", "cat": "class", "q": "Name a pra'd class"}, {"added": "2026-12-13", "cat": "hangout", "q": "Name a pra'd thing the group does"}, {"added": "2026-12-13", "cat": "seattlefood", "q": "Name a pra'd Seattle food spot"}];
   let customQs = SEED_QUESTIONS.slice();                    // {q, cat, added} from config/questions (owner-managed)
   let scoreDocs = {};                   // scores/<person> -> {name, days: {date: {found, gaveUp, pts, total}}}
   let db = null, readOnly = false, isOwner = false, uid = null;
