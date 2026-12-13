@@ -1,4 +1,8 @@
-# PRAKRILLION 🦐
+# PRAKRILLION
+
+**Play it: https://maxliston.github.io/prakrillion/**
+
+The website version saves your game on your own device (no accounts, no shared leaderboard). The claude.ai version adds the shared leaderboard, rarity voted by players, and friends' stims. 🦐
 
 A krillion stims. Everything is pra.
 

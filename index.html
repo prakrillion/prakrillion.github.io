@@ -219,8 +219,6 @@
   #nameAsk input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--lime); background: #00000066; color: #fff; text-align: center; }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  .signin { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; font-size: .85rem; opacity: .85; }
-  .signin button { font: inherit; font-weight: 800; padding: 8px 14px; border-radius: 12px; border: 1px solid #ffffff33; background: #ffffff14; color: #fff; cursor: pointer; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -304,8 +302,8 @@
         <li>Type <b>one stim</b> that fits the question. Get it right and you fly on to the next one. <b>3 wrong tries</b> and the question's gone. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
         <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 🍞 Breadcrumb 10 m, 🕊️ Dove 30 m, 🌆 Rooftop Pigeon 60 m, 👑 King Pigeon 100 m.</li>
         <li>Stuck for 12 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
-        <li>Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
-        <li>🥇 = found it first today. 🔥 = days in a row. Can you get above the Space Needle?</li>
+        <li id="howRarity">Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
+        <li class="sharedOnly">🥇 = found it first today. 🔥 = days in a row. Can you get above the Space Needle?</li>
         <li>Make your own stims at the bottom of the page and tag them so they show up in questions.</li>
       </ol>
       <button class="main" id="howClose">let's fly</button>
@@ -332,13 +330,9 @@
     </div>
   </div>
 
-  <section class="lb">
+  <section class="lb" id="lbSection">
     <div class="row lbname">
       <input id="name" placeholder="your name (to get on the leaderboard)" maxlength="30" autocomplete="off" style="font-size:1rem;padding:10px 14px">
-    </div>
-    <div class="signin" id="signinRow" hidden>
-      <span id="signinText">playing as a guest on this device</span>
-      <button id="signinBtn">🔑 sign in with Google</button>
     </div>
     <div class="lbcol">
       <h3>🏆 today</h3>
@@ -367,7 +361,7 @@
   <details class="spoil" id="packs">
     <summary>🎒 themed packs · unlimited flights</summary>
     <div class="otools">
-      <p class="hint" style="opacity:.8">Play as much as you want. None of these count for the leaderboard.</p>
+      <p class="hint" style="opacity:.8">Play as much as you want. These don't count toward your daily flight or stats.</p>
       <div class="archive" id="packList"></div>
     </div>
   </details>
@@ -448,10 +442,121 @@
     school: { name: "🎒 Schooler",   cls: "t-school", desc: "friend-group lore. you had to be there." },
     clever: { name: "🧠 Too Clever", cls: "t-clever", desc: "genuinely too smart for its own good." },
   };
+  // every stim on the board (the website version plays from this list; the claude.ai version keeps it in the shared db)
   const SEED = [
-    { id: "seed-prar",  stim: "prar",  recipe: "pra + car",         tier: "deep",   cats: [],                   at: 1 },
-    { id: "seed-prash", stim: "prash", recipe: "pra + yash",        tier: "school", cats: ["person"],           at: 2 },
-    { id: "seed-praka", stim: "praka", recipe: "pra + bukayo saka", tier: "clever", cats: ["person", "athlete"], at: 3 },
+    {"id": "seed-prar", "stim": "prar", "recipe": "pra + car", "tier": "deep", "cats": [], "at": 1},
+    {"id": "seed-prash", "stim": "prash", "recipe": "pra + yash", "tier": "school", "cats": ["person"], "at": 2},
+    {"id": "seed-praka", "stim": "praka", "recipe": "pra + bukayo saka", "tier": "clever", "cats": ["person", "athlete"], "at": 3},
+    {"id": "seed-prizz", "stim": "prizz", "recipe": "pra + rizz", "tier": "clever", "cats": [], "at": 1797052500000},
+    {"id": "seed-praderjoes", "stim": "praderjoes", "recipe": "pra + trader joe's", "tier": "rare", "cats": ["food"], "at": 1797052900001},
+    {"id": "seed-prafeway", "stim": "prafeway", "recipe": "pra + safeway", "tier": "rare", "cats": ["food"], "at": 1797052900002},
+    {"id": "seed-praisha", "stim": "praisha", "recipe": "pra + saisha", "tier": "rare", "cats": ["person"], "at": 1797052900003},
+    {"id": "seed-pra", "stim": "pra", "recipe": "just pra", "tier": "common", "cats": [], "at": 1797052900004},
+    {"id": "seed-pra-nav", "stim": "pra nav", "recipe": "", "tier": "clever", "cats": ["person"], "at": 1797052900005},
+    {"id": "seed-pranav", "stim": "pranav", "recipe": "", "tier": "clever", "cats": ["person"], "at": 1797052900006},
+    {"id": "seed-prax", "stim": "prax", "recipe": "", "tier": "school", "cats": ["person"], "at": 1797052900007},
+    {"id": "seed-pramy", "stim": "pramy", "recipe": "", "tier": "school", "cats": ["person"], "at": 1797052900008},
+    {"id": "seed-pab", "stim": "pab", "recipe": "", "tier": "school", "cats": ["pab"], "at": 1797052900009},
+    {"id": "seed-prathroom", "stim": "prathroom", "recipe": "pra + bathroom", "tier": "school", "cats": ["apartment"], "at": 1797052900010},
+    {"id": "seed-pabtub", "stim": "pabtub", "recipe": "", "tier": "rare", "cats": ["pab", "apartment"], "at": 1797053000001},
+    {"id": "seed-pram-darnold", "stim": "pram darnold", "recipe": "pra + sam darnold", "tier": "krill", "cats": ["person", "athlete"], "at": 1797053000002},
+    {"id": "seed-pabber", "stim": "pabber", "recipe": "", "tier": "common", "cats": ["pab"], "at": 1797053300001},
+    {"id": "seed-pabba", "stim": "pabba", "recipe": "", "tier": "school", "cats": ["pab"], "at": 1797053300002},
+    {"id": "seed-prangry", "stim": "prangry", "recipe": "pra + angry", "tier": "rare", "cats": ["mood"], "at": 1797053300003},
+    {"id": "seed-prahangry", "stim": "prahangry", "recipe": "pra + hangry", "tier": "deep", "cats": ["mood"], "at": 1797053300004},
+    {"id": "seed-pragrumpy", "stim": "pragrumpy", "recipe": "pra + grumpy", "tier": "deep", "cats": ["mood"], "at": 1797053300005},
+    {"id": "seed-prabusy", "stim": "prabusy", "recipe": "pra + busy", "tier": "rare", "cats": ["mood"], "at": 1797053300006},
+    {"id": "seed-praladdins", "stim": "praladdins", "recipe": "pra + aladdin's", "tier": "deep", "cats": ["food"], "at": 1797053300007},
+    {"id": "seed-prall-a-chicken", "stim": "prall-a-chicken", "recipe": "", "tier": "deep", "cats": ["food"], "at": 1797053300008},
+    {"id": "seed-prabed", "stim": "prabed", "recipe": "pra + bed", "tier": "school", "cats": ["apartment"], "at": 1797053300009},
+    {"id": "seed-prablitzen", "stim": "prablitzen", "recipe": "pra + blitzen", "tier": "rare", "cats": ["reindeer"], "at": 1797053300010},
+    {"id": "seed-prudolph", "stim": "prudolph", "recipe": "pra + rudolph", "tier": "rare", "cats": ["reindeer"], "at": 1797053300011},
+    {"id": "seed-prakaaa", "stim": "prakaaa", "recipe": "all 3 a's or it doesn't count", "tier": "deep", "cats": ["person", "athlete"], "at": 1797053300012},
+    {"id": "seed-prazing", "stim": "prazing", "recipe": "pra + glazing", "tier": "rare", "cats": ["slang"], "at": 1797056400001},
+    {"id": "seed-pringe", "stim": "pringe", "recipe": "pra + cringe", "tier": "rare", "cats": ["slang"], "at": 1797056400002},
+    {"id": "seed-pro", "stim": "pro", "recipe": "pra + bro", "tier": "common", "cats": ["slang"], "at": 1797056400003},
+    {"id": "seed-prude", "stim": "prude", "recipe": "pra + dude", "tier": "school", "cats": ["slang"], "at": 1797056400004},
+    {"id": "seed-prooked", "stim": "prooked", "recipe": "pra + cooked", "tier": "school", "cats": ["slang"], "at": 1797056400005},
+    {"id": "seed-praura", "stim": "praura", "recipe": "pra + aura", "tier": "rare", "cats": ["slang"], "at": 1797056400006},
+    {"id": "seed-pralulu", "stim": "pralulu", "recipe": "pra + delulu", "tier": "rare", "cats": ["slang"], "at": 1797056400007},
+    {"id": "seed-prowkey", "stim": "prowkey", "recipe": "pra + lowkey", "tier": "school", "cats": ["slang"], "at": 1797056400008},
+    {"id": "seed-praussin", "stim": "praussin", "recipe": "pra + bussin", "tier": "deep", "cats": ["slang"], "at": 1797056400009},
+    {"id": "seed-preadass", "stim": "preadass", "recipe": "pra + deadass", "tier": "rare", "cats": ["slang"], "at": 1797056400010},
+    {"id": "seed-praskill-issue", "stim": "praskill issue", "recipe": "pra + skill issue", "tier": "deep", "cats": ["meme"], "at": 1797056400011},
+    {"id": "seed-let-him-prook", "stim": "let him prook", "recipe": "pra + let him cook", "tier": "rare", "cats": ["meme"], "at": 1797056400012},
+    {"id": "seed-prook", "stim": "prook", "recipe": "pra + cook", "tier": "rare", "cats": ["slang"], "at": 1797056400013},
+    {"id": "seed-prash-out", "stim": "prash out", "recipe": "pra + crash out", "tier": "krill", "cats": ["meme"], "at": 1797056400014},
+    {"id": "seed-prain-rot", "stim": "prain rot", "recipe": "pra + brain rot", "tier": "school", "cats": ["meme"], "at": 1797056400015},
+    {"id": "seed-were-so-prack", "stim": "we're so prack", "recipe": "pra + we're so back", "tier": "deep", "cats": ["meme"], "at": 1797056400016},
+    {"id": "seed-praouch", "stim": "praouch", "recipe": "pra + touch (grass)", "tier": "rare", "cats": ["meme"], "at": 1797056400017},
+    {"id": "seed-prat", "stim": "prat", "recipe": "pra + frat", "tier": "rare", "cats": ["college"], "at": 1797056400018},
+    {"id": "seed-pranvas", "stim": "pranvas", "recipe": "pra + canvas", "tier": "deep", "cats": ["college"], "at": 1797056400019},
+    {"id": "seed-proffice-hours", "stim": "proffice hours", "recipe": "pra + office hours", "tier": "rare", "cats": ["college"], "at": 1797056400020},
+    {"id": "seed-pragame", "stim": "pragame", "recipe": "pra + pregame", "tier": "deep", "cats": ["college"], "at": 1797056400021},
+    {"id": "seed-prasher", "stim": "prasher", "recipe": "pra + dasher", "tier": "rare", "cats": ["reindeer"], "at": 1797059200001},
+    {"id": "seed-prancer", "stim": "prancer", "recipe": "pra + dancer (or just prancer, who was already a stim)", "tier": "clever", "cats": ["reindeer"], "at": 1797059200002},
+    {"id": "seed-prixen", "stim": "prixen", "recipe": "pra + vixen", "tier": "rare", "cats": ["reindeer"], "at": 1797059200003},
+    {"id": "seed-promet", "stim": "promet", "recipe": "pra + comet", "tier": "deep", "cats": ["reindeer"], "at": 1797059200004},
+    {"id": "seed-prupid", "stim": "prupid", "recipe": "pra + cupid", "tier": "deep", "cats": ["reindeer"], "at": 1797059200005},
+    {"id": "seed-pronner", "stim": "pronner", "recipe": "pra + donner", "tier": "deep", "cats": ["reindeer"], "at": 1797059200006},
+    {"id": "seed-pronder", "stim": "pronder", "recipe": "pra + donder (the old spelling of donner)", "tier": "krill", "cats": ["reindeer"], "at": 1797059200007},
+    {"id": "seed-prolive", "stim": "prolive", "recipe": "pra + olive, the other reindeer", "tier": "deep", "cats": ["reindeer"], "at": 1797059200008},
+    {"id": "seed-prarice", "stim": "prarice", "recipe": "pra + clarice, rudolph's girlfriend", "tier": "krill", "cats": ["reindeer"], "at": 1797059200009},
+    {"id": "seed-prantas-sleigh", "stim": "pranta", "recipe": "pra + santa (not a reindeer, but he drives them)", "tier": "school", "cats": ["reindeer"], "at": 1797059200010},
+    {"id": "seed2-00", "stim": "pralanda", "recipe": "pra + Haaland", "tier": "rare", "cats": ["athlete"], "at": 1797070000000},
+    {"id": "seed2-01", "stim": "pressi", "recipe": "pra + Messi", "tier": "common", "cats": ["athlete"], "at": 1797070000001},
+    {"id": "seed2-02", "stim": "pronaldo", "recipe": "pra + Ronaldo", "tier": "common", "cats": ["athlete"], "at": 1797070000002},
+    {"id": "seed2-03", "stim": "prappe", "recipe": "pra + Mbappé", "tier": "rare", "cats": ["athlete"], "at": 1797070000003},
+    {"id": "seed2-04", "stim": "prodegaard", "recipe": "pra + Ødegaard", "tier": "deep", "cats": ["athlete"], "at": 1797070000004},
+    {"id": "seed2-05", "stim": "praliba", "recipe": "pra + Saliba", "tier": "deep", "cats": ["athlete"], "at": 1797070000005},
+    {"id": "seed2-06", "stim": "price", "recipe": "pra + Declan Rice (already a word)", "tier": "clever", "cats": ["athlete", "realword"], "at": 1797070000006},
+    {"id": "seed2-07", "stim": "prellingham", "recipe": "pra + Bellingham", "tier": "rare", "cats": ["athlete"], "at": 1797070000007},
+    {"id": "seed2-08", "stim": "pramal", "recipe": "pra + Yamal", "tier": "rare", "cats": ["athlete"], "at": 1797070000008},
+    {"id": "seed2-09", "stim": "prarteta", "recipe": "pra + Arteta", "tier": "deep", "cats": ["athlete"], "at": 1797070000009},
+    {"id": "seed2-10", "stim": "pralkout", "recipe": "pra + a FIFA pack walkout", "tier": "deep", "cats": ["fifa"], "at": 1797070000010},
+    {"id": "seed2-11", "stim": "prebron", "recipe": "pra + LeBron", "tier": "common", "cats": ["athlete"], "at": 1797070000011},
+    {"id": "seed2-12", "stim": "prurry", "recipe": "pra + Curry", "tier": "common", "cats": ["athlete"], "at": 1797070000012},
+    {"id": "seed2-13", "stim": "prokic", "recipe": "pra + Jokić", "tier": "rare", "cats": ["athlete"], "at": 1797070000013},
+    {"id": "seed2-14", "stim": "prembanyama", "recipe": "pra + Wembanyama", "tier": "deep", "cats": ["athlete"], "at": 1797070000014},
+    {"id": "seed2-15", "stim": "pronics", "recipe": "pra + the Seattle Sonics, RIP", "tier": "krill", "cats": ["seattle"], "at": 1797070000015},
+    {"id": "seed2-16", "stim": "preahawks", "recipe": "pra + Seahawks", "tier": "rare", "cats": ["seattle"], "at": 1797070000016},
+    {"id": "seed2-17", "stim": "prusky", "recipe": "pra + Husky", "tier": "common", "cats": ["seattle"], "at": 1797070000017},
+    {"id": "seed2-18", "stim": "the prave", "recipe": "pra + the Ave", "tier": "rare", "cats": ["seattle"], "at": 1797070000018},
+    {"id": "seed2-19", "stim": "pred square", "recipe": "pra + Red Square", "tier": "rare", "cats": ["seattle"], "at": 1797070000019},
+    {"id": "seed2-20", "stim": "pruzzallo", "recipe": "pra + Suzzallo", "tier": "deep", "cats": ["seattle"], "at": 1797070000020},
+    {"id": "seed2-21", "stim": "prike place", "recipe": "pra + Pike Place", "tier": "rare", "cats": ["seattle"], "at": 1797070000021},
+    {"id": "seed2-22", "stim": "pramazon", "recipe": "pra + Amazon", "tier": "rare", "cats": ["seattle"], "at": 1797070000022},
+    {"id": "seed2-23", "stim": "praining", "recipe": "pra + raining, always", "tier": "common", "cats": ["seattle", "mood"], "at": 1797070000023},
+    {"id": "seed2-24", "stim": "preetcode", "recipe": "pra + LeetCode", "tier": "rare", "cats": ["cs"], "at": 1797070000024},
+    {"id": "seed2-25", "stim": "prithub", "recipe": "pra + GitHub", "tier": "rare", "cats": ["cs"], "at": 1797070000025},
+    {"id": "seed2-26", "stim": "prack overflow", "recipe": "pra + Stack Overflow", "tier": "deep", "cats": ["cs"], "at": 1797070000026},
+    {"id": "seed2-27", "stim": "prerge conflict", "recipe": "pra + merge conflict", "tier": "deep", "cats": ["cs"], "at": 1797070000027},
+    {"id": "seed2-28", "stim": "printernship", "recipe": "pra + internship", "tier": "rare", "cats": ["cs", "college"], "at": 1797070000028},
+    {"id": "seed2-29", "stim": "prapstone", "recipe": "pra + capstone", "tier": "deep", "cats": ["cs", "college"], "at": 1797070000029},
+    {"id": "seed2-30", "stim": "prava", "recipe": "pra + Java", "tier": "rare", "cats": ["cs"], "at": 1797070000030},
+    {"id": "seed2-31", "stim": "prython", "recipe": "pra + Python", "tier": "clever", "cats": ["cs"], "at": 1797070000031},
+    {"id": "seed2-32", "stim": "proba", "recipe": "pra + boba", "tier": "rare", "cats": ["food"], "at": 1797070000032},
+    {"id": "seed2-33", "stim": "pramen", "recipe": "pra + ramen", "tier": "rare", "cats": ["food"], "at": 1797070000033},
+    {"id": "seed2-34", "stim": "pripotle", "recipe": "pra + Chipotle", "tier": "deep", "cats": ["food"], "at": 1797070000034},
+    {"id": "seed2-35", "stim": "praco bell", "recipe": "pra + Taco Bell", "tier": "rare", "cats": ["food"], "at": 1797070000035},
+    {"id": "seed2-36", "stim": "prizza", "recipe": "pra + pizza", "tier": "common", "cats": ["food"], "at": 1797070000036},
+    {"id": "seed2-37", "stim": "prired", "recipe": "pra + tired", "tier": "common", "cats": ["mood"], "at": 1797070000037},
+    {"id": "seed2-38", "stim": "prored", "recipe": "pra + bored", "tier": "common", "cats": ["mood"], "at": 1797070000038},
+    {"id": "seed2-39", "stim": "prungover", "recipe": "pra + hungover", "tier": "rare", "cats": ["mood"], "at": 1797070000039},
+    {"id": "seed2-40", "stim": "prungry", "recipe": "pra + hungry", "tier": "common", "cats": ["mood"], "at": 1797070000040},
+    {"id": "seed2-41", "stim": "pruh", "recipe": "pra + bruh", "tier": "common", "cats": ["slang"], "at": 1797070000041},
+    {"id": "seed2-42", "stim": "no prap", "recipe": "pra + no cap", "tier": "rare", "cats": ["slang"], "at": 1797070000042},
+    {"id": "seed2-43", "stim": "prid", "recipe": "pra + mid", "tier": "rare", "cats": ["slang"], "at": 1797070000043},
+    {"id": "seed2-44", "stim": "prigma", "recipe": "pra + sigma", "tier": "rare", "cats": ["slang", "meme"], "at": 1797070000044},
+    {"id": "seed2-45", "stim": "pranum tax", "recipe": "pra + fanum tax", "tier": "deep", "cats": ["slang", "meme"], "at": 1797070000045},
+    {"id": "seed2-46", "stim": "it's priving", "recipe": "pra + it's giving", "tier": "deep", "cats": ["slang"], "at": 1797070000046},
+    {"id": "seed2-47", "stim": "prype", "recipe": "pra + hype", "tier": "common", "cats": ["slang"], "at": 1797070000047},
+    {"id": "seed2-48", "stim": "prom", "recipe": "pra + mom", "tier": "clever", "cats": ["realword"], "at": 1797070000048},
+    {"id": "seed2-49", "stim": "prime", "recipe": "pra + time", "tier": "clever", "cats": ["realword"], "at": 1797070000049},
+    {"id": "seed2-50", "stim": "pride", "recipe": "pra + ride", "tier": "clever", "cats": ["realword"], "at": 1797070000050},
+    {"id": "seed2-51", "stim": "prank", "recipe": "pra + tank", "tier": "clever", "cats": ["realword"], "at": 1797070000051},
+    {"id": "seed2-52", "stim": "proof", "recipe": "pra + roof", "tier": "clever", "cats": ["realword"], "at": 1797070000052},
+    {"id": "seed2-53", "stim": "prize", "recipe": "pra + size", "tier": "clever", "cats": ["realword"], "at": 1797070000053}
   ];
   const RANDOM_WORDS = [
     "car", "taco", "salad", "monday", "lebron", "tesla", "laptop", "nap", "gym", "pizza", "calc", "midterm",
@@ -500,8 +605,15 @@
 
   // ===== State =====
   // stims: {id, stim, recipe, tier, cats, by, at, owner}
-  let stims = local.get("prakrillion-v2") || SEED.slice();
-  let customQs = [];                    // {q, cat, added} from config/questions (owner-managed)
+  // on this device: the full list, plus any stims you added; new built-in stims get merged in
+  let stims = (() => {
+    const saved = local.get("prakrillion-v3");
+    if (!Array.isArray(saved)) return SEED.slice();
+    const have = new Set(saved.map(x => x.id));
+    return saved.concat(SEED.filter(x => !have.has(x.id)));
+  })();
+  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}];
+  let customQs = SEED_QUESTIONS.slice();                    // {q, cat, added} from config/questions (owner-managed)
   let scoreDocs = {};                   // scores/<person> -> {name, days: {date: {found, gaveUp, pts, total}}}
   let db = null, readOnly = false, isOwner = false, uid = null;
   let stimsLoaded = false, qLoaded = false, scoresLoaded = false;
@@ -586,7 +698,7 @@
       }
     }
     stims.unshift({ id: "l" + Date.now(), ...item });
-    local.set("prakrillion-v2", stims);
+    local.set("prakrillion-v3", stims);
     renderAll();
     return true;
   }
@@ -599,7 +711,7 @@
       } catch { setStatus("couldn't remove that one."); }
     } else {
       stims = stims.filter(x => x !== s);
-      local.set("prakrillion-v2", stims);
+      local.set("prakrillion-v3", stims);
       renderAll();
     }
   }
@@ -612,7 +724,7 @@
       } catch { setStatus("couldn't save that edit."); }
     } else {
       stims = stims.map(x => x === s ? { ...x, ...changes } : x);
-      local.set("prakrillion-v2", stims);
+      local.set("prakrillion-v3", stims);
     }
     editingId = null;
     renderAll();
@@ -1269,6 +1381,9 @@
   const nameOf = id => String((scoreDocs[id] && scoreDocs[id].name) || (id === uid ? $("name").value.trim() : "") || "someone").slice(0, 30);
 
   function renderLeaderboard() {
+    $("lbSection").hidden = !db;
+    $("howRarity").hidden = !db;
+    for (const el of document.querySelectorAll(".sharedOnly")) el.hidden = !db;
     if (!db) {
       $("lbToday").innerHTML = `<li class="empty">the leaderboard lives on the shared site</li>`;
       $("lbAll").innerHTML = "";
@@ -1368,6 +1483,7 @@
   // ----- my stats & badges -----
   function computeStats() {
     const days = { ...((uid && scoreDocs[uid] && scoreDocs[uid].days) || {}) };
+    if (!db) for (let d = START; d < today; d = shiftDate(d, 1)) { const f = local.get("prakrillion-flight-" + d); if (f) days[d] = f; }
     days[today] = realFlight;
     let best = 0, finds = 0, flights = 0, firsts = 0, rarest = null, king = false, perfect = false, cert = false;
     for (const [date, raw] of Object.entries(days)) {
@@ -1571,12 +1687,11 @@
   $("rate").addEventListener("click", e => { const t = e.target.closest("[data-tier]"); if (t) rate(t.dataset.tier); });
 
   renderAll();
-  setStatus("this board is only saved in your browser");
+  setStatus("the stims you add save on this device");
 
   // ===== Shared mode =====
-  // On claude.ai the page gets Claude's db; on the real website (GitHub Pages) it uses Firebase.
-  // Paste the Firebase web config here (it's meant to be public; the security rules protect the data).
-  const FIREBASE_CONFIG = null;
+  // On claude.ai the page gets Claude's shared db. On the plain website (GitHub Pages) there's no db,
+  // so everyone plays on their own device and the shared-only parts stay hidden.
 
   if (window.claude && claude.use) {
     setStatus("connecting to the shared board…");
@@ -1590,69 +1705,6 @@
       if (!uid && !isOwner) readOnly = true;
       subscribe();
     });
-  } else if (FIREBASE_CONFIG) {
-    startFirebase().catch(e => { console.error(e); setStatus("can't reach the shared board right now. your flight still saves on this device."); });
-  }
-
-  function loadScript(src) {
-    return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = fail; document.head.append(t); });
-  }
-  async function startFirebase() {
-    setStatus("connecting to the shared board…");
-    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
-    await loadScript(base + "firebase-app-compat.js");
-    await Promise.all([loadScript(base + "firebase-auth-compat.js"), loadScript(base + "firebase-firestore-compat.js")]);
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const auth = firebase.auth();
-    await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
-    if (!auth.currentUser) await auth.signInAnonymously();
-    const me = auth.currentUser;
-    uid = me.uid;
-    db = firebase.firestore();
-
-    // owner = whoever is stored in config/owner; only the owner's Google account can write it (see firestore.rules)
-    if (!me.isAnonymous) {
-      try {
-        const o = await db.doc("config/owner").get();
-        if (o.exists && o.data().uid === uid) isOwner = true;
-        else if (!o.exists) { await db.doc("config/owner").set({ uid }); isOwner = true; }
-      } catch {}
-    }
-    // first visit by the owner: load the starter stims and questions
-    if (isOwner) {
-      try {
-        const have = await db.collection("stimsby").limit(1).get();
-        if (have.empty) {
-          const seed = await (await fetch("seed.json")).json();
-          const batch = db.batch();
-          for (const [id, data] of Object.entries(seed.stimsby)) batch.set(db.collection("stimsby").doc(id), data);
-          for (const [id, data] of Object.entries(seed.config)) batch.set(db.collection("config").doc(id), data);
-          await batch.commit();
-        }
-      } catch (e) { console.error("seeding failed", e); }
-    }
-
-    // sign in with Google to keep your pigeon on every device (and to be the owner)
-    $("signinRow").hidden = false;
-    if (me.isAnonymous) {
-      $("signinText").textContent = "playing as a guest on this device";
-      $("signinBtn").textContent = "🔑 sign in with Google to keep your pigeon on every device";
-      $("signinBtn").onclick = async () => {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        try { await auth.currentUser.linkWithPopup(provider); }
-        catch (e) {
-          if (e.code === "auth/credential-already-in-use" && e.credential) await auth.signInWithCredential(e.credential);
-          else if (e.code !== "auth/popup-closed-by-user") { setStatus("couldn't sign in: " + (e.message || e.code)); return; }
-          else return;
-        }
-        location.reload();
-      };
-    } else {
-      $("signinText").textContent = `signed in as ${me.displayName || me.email || "you"}${isOwner ? " · owner" : ""}`;
-      $("signinBtn").textContent = "sign out";
-      $("signinBtn").onclick = async () => { await auth.signOut(); location.reload(); };
-    }
-    subscribe();
   }
 
   function subscribe() {
