@@ -4,7 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAKRILLION</title>
-<meta name="claude:search" content="A pigeon-themed daily flight of five timed trivia questions with a shared leaderboard, head-to-head comparisons, a pra translator and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
+<meta name="description" content="A krillion stims. Everything is pra. 7 questions a day, rarer stims fly your pigeon higher.">
+<meta name="theme-color" content="#140b2e">
+<meta property="og:title" content="PRAKRILLION">
+<meta property="og:description" content="7 questions a day. Rarer stims fly your pigeon higher. Can you beat me?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxliston.github.io/prakrillion/">
+<meta property="og:image" content="https://maxliston.github.io/prakrillion/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://maxliston.github.io/prakrillion/og.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PRAKRILLION">
+<meta name="claude:search" content="A pigeon-themed daily flight of seven timed trivia questions with a shared leaderboard, head-to-head comparisons, a pra translator and joke board where friends turn words into pra-stims by swapping the first consonants for pr, like car to prar. Type or roll a random word, then rank the stim as Common, Rare, One in a Prakrillion, Deep Cut, Schooler or Too Clever on a neon tier board. Similar to a word-game generator and tier list.">
 <style>
   :root { --hot: #ff2e88; --zap: #00f0ff; --lime: #c6ff00; --gold: #ffb800; --bg: #0b0014; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -219,6 +237,13 @@
   #nameAsk input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--lime); background: #00000066; color: #fff; text-align: center; }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .vsbar { background: #ff2e8822; color: #ff9ccf; }
+  .vsh { margin: 18px 0 6px; text-align: center; }
+  #vsOut { margin-top: 6px; }
+  .sotd:not(:empty) { margin: 16px auto 4px; max-width: 420px; padding: 12px 16px; border-radius: 16px; background: #ffd23f14; border: 1px solid #ffd23f55; text-align: center; display: grid; gap: 2px; }
+  .sotd b { color: #ffd23f; font-size: .85rem; letter-spacing: 1px; text-transform: uppercase; }
+  .sotd .w { font-family: "Arial Black", Impact, sans-serif; font-size: 1.6rem; }
+  .sotd .r { opacity: .75; font-size: .9rem; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -242,6 +267,7 @@
 
   <section class="qotd" id="qotd">
     <div class="qtop"><span class="qnum" id="qnum">daily flight</span><button class="how-btn" id="howBtn" aria-label="how to play">?</button><button class="how-btn" id="statsBtn" aria-label="my stats">📊</button><button class="how-btn" id="wardBtn" aria-label="wardrobe">🎩</button><button class="how-btn" id="soundBtn" aria-label="sound off">🔇</button></div>
+    <div class="practice vsbar" id="vsBar" hidden><span id="vsText"></span><button id="vsPlay" hidden>play that flight</button></div>
     <div class="practice" id="practiceBar" hidden><span id="practiceText"></span><button id="practiceBack">back to today</button></div>
     <div class="altbox">
       <div class="altnum"><b id="alt">0</b> m <span id="altNote">pecking crumbs on the sidewalk</span></div>
@@ -285,10 +311,12 @@
     <div id="stDone" hidden>
       <div class="final"><b id="finalAlt">0 m</b><span id="finalNote"></span></div>
       <div id="doneShare">
-        <div class="qbtns"><button class="main" id="share">copy my result</button><button id="makePic">🖼️ result picture</button></div>
+        <div class="qbtns"><button class="main" id="share">copy my result</button><button id="makePic">🖼️ result picture</button><button id="challengeBtn" hidden>⚔️ challenge a friend</button></div>
         <div class="hint" id="shareMsg" style="opacity:.8"></div>
         <div id="cardWrap" hidden><img id="cardImg" alt="my flight result picture"><div class="hint" id="cardNote"></div></div>
       </div>
+      <div class="sotd" id="sotd"></div>
+      <div id="vsOut"></div>
       <div class="countdown" id="countdown"></div>
       <div id="recap"></div>
     </div>
@@ -315,6 +343,9 @@
       <h2 id="statsTitle">📊 my pigeon</h2>
       <div class="statgrid" id="statGrid"></div>
       <p class="rarest" id="rarest"></p>
+      <h3>📅 this week</h3>
+      <p class="rarest" id="weekLine"></p>
+      <div class="qbtns" style="margin-bottom:14px"><button id="weekCopy">copy my week</button></div>
       <h3>badges</h3>
       <div class="badgegrid" id="badgeGrid"></div>
       <button class="main" id="statsClose">close</button>
@@ -1024,7 +1055,7 @@
     if (flight.phase !== "between") return;
     if (flight.qi >= flight.rounds.length - 1) { flight.phase = "done"; flight.qi = flight.rounds.length; }
     else { flight.qi++; flight.phase = "play"; flight.startedAt = Date.now(); }
-    saveFlight(); renderGame(); renderLocks();
+    saveFlight(); renderGame(); renderLocks(); renderChallenge();
     if (flight.phase === "play") $("guess").focus();
   }
   const timeLeft = () => Math.max(0, ROUND_SECS - (Date.now() - flight.startedAt) / 1000);
@@ -1120,13 +1151,13 @@
     const el = document.createElement("span");
     el.className = "slot" + (f ? "" : show ? " missed" : " locked");
     el.style.color = COLORS[rr.tier];
-    el.title = BIRD[rr.tier] + (rr.pct !== null ? ` · found by ${rr.hits} of ${rr.players}` : "");
+    el.title = BIRD[rr.tier] + (db && rr.pct !== null ? ` · found by ${rr.hits} of ${rr.players}` : "");
     if (f || show) {
       el.innerHTML = pigeon(rr.tier, 20);
       el.append(a.stim + (certified(a.sp) ? " ⭐" : ""));
       const sm = document.createElement("small");
       const pts = f ? findPts(date, r.cat, f) : PTS[rr.tier];
-      sm.textContent = (f ? "+" : "") + pts + (rr.pct !== null && show ? ` · ${rr.pct}%` : "");
+      sm.textContent = (f ? "+" : "") + pts + (db && rr.pct !== null && show ? ` · ${rr.pct}%` : "");
       el.append(sm);
     } else el.textContent = r.hint === a.sp ? hintText(a.sp) : "? ? ?";
     return el;
@@ -1166,9 +1197,18 @@
       $("qtext").textContent = "flight complete 🕊️";
       $("stDone").hidden = false;
       $("doneShare").hidden = !!practice;
+      $("challengeBtn").hidden = !!db;
       const alt = altitudeOf(flight, playDate());
       $("finalAlt").textContent = alt + " m";
       $("finalNote").textContent = milestone(alt);
+      const pool = stims.filter(x => !x.pending && x.recipe && x.recipe.startsWith("pra")).sort((a, b) => a.id < b.id ? -1 : 1);
+      if (pool.length && !practice) {
+        let seed = dayNum * 9301 + 49297; seed = (seed * 16807) % 2147483647;
+        const st = pool[seed % pool.length];
+        $("sotd").innerHTML = `<b>⭐ stim of the day</b><span class="w"></span><span class="r"></span>`;
+        $("sotd").querySelector(".w").textContent = st.stim;
+        $("sotd").querySelector(".r").textContent = `${st.recipe} · ${(TIERS[st.tier] || TIERS.common).name}`;
+      } else $("sotd").innerHTML = "";
       $("recap").innerHTML = "";
       flight.rounds.forEach((r, i) => {
         const box = document.createElement("div"); box.className = "recapq";
@@ -1223,6 +1263,58 @@
       if (!all.length) $("reveal").innerHTML = `<span class="empty">nothing to find on this one.</span>`;
       $("nextBtn").textContent = flight.qi >= flight.rounds.length - 1 ? "land & see results →" : "next question →";
     }
+  }
+
+  // ----- challenge links: your answers ride along in the link, so it works without a database -----
+  const b64 = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64 = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+  let challenge = null;   // {d: date, n: name, r: [[cat, stim, hint?], ...]}
+  try {
+    const m = location.hash.match(/^#c=([\w-]+)/);
+    if (m) {
+      const c = JSON.parse(unb64(m[1]));
+      if (c && /^\d{4}-\d{2}-\d{2}$/.test(c.d) && Array.isArray(c.r)) {
+        challenge = { d: c.d, n: String(c.n || "a friend").slice(0, 30), r: c.r.filter(x => Array.isArray(x)).slice(0, 10).map(x => [String(x[0] || ""), String(x[1] || "").slice(0, 60), !!x[2]]) };
+        local.set("prakrillion-challenge", challenge);
+      }
+      try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+    } else challenge = local.get("prakrillion-challenge");
+  } catch { challenge = null; }
+  const theirPts = (c, row) => row[1] ? findPts(c.d, row[0], { sp: row[1], hint: row[2] }) : 0;
+  const theirAlt = c => c.r.reduce((n, row) => n + theirPts(c, row), 0);
+  function challengeLink() {
+    const c = { d: today, n: $("name").value.trim().slice(0, 30) || "a friend",
+      r: realFlight.rounds.map(r => [r.cat, r.found[0] ? r.found[0].sp : "", r.found[0] && r.found[0].hint ? 1 : 0]) };
+    return location.origin + location.pathname + "#c=" + b64(JSON.stringify(c));
+  }
+  function renderChallenge() {
+    const c = challenge, on = !!c && c.d <= today && c.d >= shiftDate(today, -30);
+    $("vsBar").hidden = !on || (practice && practice.date !== c.d);
+    if (!on) { $("vsOut").innerHTML = ""; return; }
+    const isToday = c.d === today;
+    $("vsText").textContent = `⚔️ ${c.n} flew ${theirAlt(c)} m on flight #${dayNumOf(c.d)}${isToday ? "" : ` (${niceDate(c.d)})`}. beat them!`;
+    $("vsPlay").hidden = isToday || (practice && practice.date === c.d);
+    // the comparison, once you've landed that same flight
+    $("vsOut").innerHTML = "";
+    if (flight.phase !== "done" || playDate() !== c.d) return;
+    const tbl = document.createElement("table"); tbl.className = "h2ht";
+    const head = tbl.insertRow(); ["question", "you", c.n].forEach(t => { const th = document.createElement("th"); th.textContent = t; head.append(th); });
+    let mine = 0, theirs = 0;
+    for (const r of flight.rounds) {
+      const row = c.r.find(x => x[0] === r.cat) || [r.cat, "", false];
+      const a = r.found.reduce((n, f) => n + findPts(c.d, r.cat, f), 0), b = theirPts(c, row);
+      mine += a; theirs += b;
+      const nameOfStim = sp => { const hit = answersFor(r.cat).find(x => x.sp === sp); return hit ? hit.stim : sp; };
+      const tr = tbl.insertRow();
+      [r.q, `${r.found[0] ? nameOfStim(r.found[0].sp) : "–"} · ${a} m${a > b ? " 👑" : ""}`, `${row[1] ? nameOfStim(row[1]) : "–"} · ${b} m${b > a ? " 👑" : ""}`]
+        .forEach(t => { const td = tr.insertCell(); td.textContent = t; });
+    }
+    const tot = tbl.insertRow(); tot.className = "tot";
+    ["total", `${mine} m`, `${theirs} m`].forEach(t => { const td = tot.insertCell(); td.textContent = t; });
+    const v = document.createElement("p"); v.className = "verdict";
+    v.textContent = mine === theirs ? "🤝 dead even." : mine > theirs ? `🕊️ you beat ${c.n}!` : `🪶 ${c.n} wins this one.`;
+    const h = document.createElement("h3"); h.className = "vsh"; h.textContent = `⚔️ you vs ${c.n}`;
+    $("vsOut").append(h, tbl, v);
   }
 
   // ----- themed packs & unlimited (practice flights with their own question list) -----
@@ -1481,10 +1573,37 @@
   }
 
   // ----- my stats & badges -----
-  function computeStats() {
+  function myDays() {
     const days = { ...((uid && scoreDocs[uid] && scoreDocs[uid].days) || {}) };
     if (!db) for (let d = START; d < today; d = shiftDate(d, 1)) { const f = local.get("prakrillion-flight-" + d); if (f) days[d] = f; }
     days[today] = realFlight;
+    return days;
+  }
+  // this week (Monday to today): total meters, best day, rarest find
+  function weekRecap() {
+    const days = myDays(), now = new Date(today + "T12:00"), back = (now.getDay() + 6) % 7, monday = shiftDate(today, -back);
+    let total = 0, flights = 0, best = null, rarest = null;
+    for (let d = monday; d <= today; d = shiftDate(d, 1)) {
+      const raw = days[d]; if (!raw || !Array.isArray(raw.rounds)) continue;
+      const f = d === today ? realFlight : normFlight(raw);
+      if (f.phase === "start") continue;
+      const alt = altitudeOf(f, d); total += alt; flights++;
+      if (!best || alt > best.alt) best = { d, alt };
+      for (const r of f.rounds) for (const x of r.found) {
+        const t = rarity(d, r.cat, x.sp).tier, hit = answersFor(r.cat).find(a => a.sp === x.sp);
+        if (!rarest || PTS[t] > PTS[rarest.tier]) rarest = { stim: hit ? hit.stim : x.sp, tier: t };
+      }
+    }
+    return { monday, total, flights, best, rarest };
+  }
+  const dayName = d => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" });
+  function weekText(w) {
+    if (!w.flights) return "no flights yet this week. go fly!";
+    return `${w.total} m in ${w.flights} flight${w.flights === 1 ? "" : "s"} · best: ${dayName(w.best.d)} ${w.best.alt} m` + (w.rarest ? ` · rarest: ${w.rarest.stim} ${SHARE[w.rarest.tier]}` : "");
+  }
+
+  function computeStats() {
+    const days = myDays();
     let best = 0, finds = 0, flights = 0, firsts = 0, rarest = null, king = false, perfect = false, cert = false;
     for (const [date, raw] of Object.entries(days)) {
       if (!raw || !Array.isArray(raw.rounds)) continue;
@@ -1526,6 +1645,7 @@
   ];
   function renderStats() {
     const s = computeStats();
+    $("weekLine").textContent = weekText(weekRecap());
     const rows = [
       ["best height", s.best + " m"], ["flights finished", s.flights], ["stims found", s.finds],
       ["found first 🥇", s.firsts], ["current streak 🔥", s.streak], ["longest streak", s.longest], ["stims added", s.added],
@@ -1537,7 +1657,7 @@
       const sp = document.createElement("span"); sp.textContent = k;
       div.append(b, sp); $("statGrid").append(div);
     }
-    $("rarest").textContent = s.rarest ? `rarest find: ${s.rarest.sp} (${BIRD[s.rarest.tier]}${s.rarest.pct !== null ? `, found by ${s.rarest.pct}%` : ""})` : "rarest find: none yet. go fly!";
+    $("rarest").textContent = s.rarest ? `rarest find: ${s.rarest.sp} (${BIRD[s.rarest.tier]}${db && s.rarest.pct !== null ? `, found by ${s.rarest.pct}%` : ""})` : "rarest find: none yet. go fly!";
     $("badgeGrid").innerHTML = "";
     for (const [icon, name, how, test] of BADGES) {
       const on = test(s);
@@ -1629,7 +1749,7 @@
   };
 
   function renderLocks() { renderBoard(); renderArchive(); renderPacks(); }
-  function renderAll() { renderPacks(); renderGame(); renderLeaderboard(); renderH2H(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
+  function renderAll() { renderPacks(); renderGame(); renderChallenge(); renderLeaderboard(); renderH2H(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
 
   // ===== Events =====
   $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today · 🔥 = days in a row"; if (realFlight.phase !== "start") pushScore(); });
@@ -1654,9 +1774,26 @@
   $("addStim").onclick = addPending;
   $("practiceBack").onclick = backToToday;
   $("makePic").onclick = makePicture;
+  $("challengeBtn").onclick = async () => {
+    const url = challengeLink(), alt = altitudeOf(realFlight, today);
+    const text = `I flew ${alt} m on PRAKRILLION flight #${dayNum} 🕊️ can you beat me?`;
+    try {
+      if (navigator.share) { await navigator.share({ title: "PRAKRILLION", text, url }); return; }
+      await navigator.clipboard.writeText(text + " " + url);
+      $("shareMsg").textContent = "challenge link copied! send it to a friend.";
+    } catch (e) { if (e && e.name === "AbortError") return; $("shareMsg").textContent = text + " " + url; }
+  };
+  $("vsPlay").onclick = () => { if (challenge) startPractice(challenge.d); };
   $("soundBtn").onclick = () => { soundOn = !soundOn; local.set("prakrillion-sound", soundOn); renderSoundBtn(); sfx("coo"); };
   $("statsBtn").onclick = () => { renderStats(); $("stats").hidden = false; };
   $("wardBtn").onclick = () => { renderWardrobe(); $("ward").hidden = false; };
+  $("weekCopy").onclick = async () => {
+    const w = weekRecap();
+    const text = `PRAKRILLION week of ${niceDate(w.monday)} 🕊️ ${weekText(w)}` + (db ? "" : `\n${location.origin}${location.pathname}`);
+    try { await navigator.clipboard.writeText(text); $("weekCopy").textContent = "copied!"; }
+    catch { $("weekLine").textContent = text; }
+    setTimeout(() => { $("weekCopy").textContent = "copy my week"; }, 1500);
+  };
   $("wardClose").onclick = () => { $("ward").hidden = true; };
   $("statsClose").onclick = () => { $("stats").hidden = true; };
   for (const m of ["how", "stats", "ward"]) $(m).addEventListener("click", e => { if (e.target.id === m) $(m).hidden = true; });
@@ -1705,6 +1842,11 @@
       if (!uid && !isOwner) readOnly = true;
       subscribe();
     });
+  }
+
+  // home-screen app: works offline once loaded (website only)
+  if (!window.claude && "serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
   function subscribe() {
