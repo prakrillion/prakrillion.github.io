@@ -90,6 +90,7 @@
   .qtext { font-family: "Arial Black", Impact, sans-serif; font-size: clamp(1.5rem, 5vw, 2.3rem); line-height: 1.1; margin: 8px 0 18px; }
   .qmeta { margin: 14px 0 10px; font-weight: 700; }
   .qmeta b { color: #ffd23f; font-size: 1.3rem; }
+  #strikes { letter-spacing: 2px; }
   .feedback { min-height: 1.6em; margin-top: 10px; font-weight: 700; }
   .feedback.pop { animation: pop .3s cubic-bezier(.2, 1.6, .4, 1); }
   .slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
@@ -213,6 +214,11 @@
   .trans textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid #ffffff33; background: #00000055; color: #fff; resize: vertical; }
   .trout { margin-top: 12px; min-height: 1.5em; font-size: 1.25rem; font-weight: 800; color: var(--lime); overflow-wrap: anywhere; }
   .roundmsg { font-weight: 800; font-size: 1.1rem; text-align: center; margin-bottom: 8px; }
+  details.locked > summary { opacity: .6; cursor: not-allowed; }
+  #nameAsk { margin: 0 auto 14px; max-width: 360px; }
+  #nameAsk input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--lime); background: #00000066; color: #fff; text-align: center; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -251,6 +257,7 @@
 
     <div id="stStart">
       <p class="lede">7 questions · 25 seconds each · rarer stims fly you higher</p>
+      <div id="nameAsk" hidden><input id="startName" placeholder="what should we call your pigeon?" maxlength="30" autocomplete="off" aria-label="your name"></div>
       <button class="main big" id="takeOff">🕊️ TAKE OFF</button>
     </div>
 
@@ -262,7 +269,7 @@
         <button class="main" id="guessBtn">GUESS</button>
       </div>
       <div class="feedback" id="feedback"></div>
-      <div class="qmeta"><b id="total">0</b> stims fit · you get one shot<span id="found" hidden></span></div>
+      <div class="qmeta"><b id="total">0</b> stims fit · <span id="strikes" aria-label="strikes"></span><span id="found" hidden></span></div>
       <button class="addstim" id="addStim" hidden></button>
       <div class="slots" id="slots"></div>
       <div class="qbtns"><button id="hintBtn" hidden>💡 hint (half meters)</button><button id="skip">skip question →</button></div>
@@ -292,7 +299,7 @@
       <h2 id="howTitle">how to fly 🕊️</h2>
       <ol>
         <li>Every day there's a new flight: <b>7 questions, 25 seconds each</b>.</li>
-        <li>Type <b>one stim</b> that fits the question. Get it right and you fly on to the next one. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
+        <li>Type <b>one stim</b> that fits the question. Get it right and you fly on to the next one. <b>3 wrong tries</b> and the question's gone. Small typos get fixed, except a few that must be exact (prakaaa needs all 3 a's).</li>
         <li>Every stim lifts your pigeon higher. <b>Rarer stims fly you higher</b>: 🍞 Breadcrumb 10 m, 🕊️ Dove 30 m, 🌆 Rooftop Pigeon 60 m, 👑 King Pigeon 100 m.</li>
         <li>Stuck for 12 seconds? Take a 💡 hint for half the meters. Guessed something that isn't a stim yet? Add it!</li>
         <li>Once 3+ people have played a question, rarity is decided by how many of you found each stim. Find the ones nobody else did.</li>
@@ -399,8 +406,8 @@
     <div class="qbtns"><button id="trCopy">copy</button></div>
   </section>
 
-  <details class="spoil">
-    <summary>📖 the full prakrillion · every stim (spoilers for today's flight)</summary>
+  <details class="spoil" id="boardBox">
+    <summary id="boardSum">📖 the full prakrillion · every stim</summary>
     <section class="board" id="board"></section>
   </details>
 
@@ -635,7 +642,15 @@
     return card;
   }
 
+  // the answers stay hidden until you've finished today's flight (the owner can still peek before starting)
+  const midFlight = () => realFlight.phase === "play" || realFlight.phase === "between";
+  const boardLocked = () => midFlight() || (realFlight.phase === "start" && !(db && isOwner) && !readOnly);
   function renderBoard() {
+    const locked = boardLocked();
+    $("boardSum").textContent = locked ? (midFlight() ? "📖 the full prakrillion · 🔒 locked until you land" : "📖 the full prakrillion · 🔒 unlocks after today's flight")
+      : "📖 the full prakrillion · every stim";
+    $("boardBox").classList.toggle("locked", locked);
+    if (locked) { $("boardBox").open = false; $("board").innerHTML = ""; editingId = null; return; }
     if (editingId) return;              // don't wipe the open editor when data arrives
     $("board").innerHTML = "";
     const sorted = stims.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -686,7 +701,7 @@
   }
 
   // ===== Daily Flight: 7 timed questions, rarer stims fly you higher =====
-  const ROUNDS = 7, ROUND_SECS = 25, HINT_AFTER = 12, RARITY_MIN_PLAYERS = 3;
+  const ROUNDS = 7, ROUND_SECS = 25, HINT_AFTER = 12, STRIKES = 3, RARITY_MIN_PLAYERS = 3;
   const PTS = { common: 10, school: 20, rare: 30, deep: 60, clever: 60, krill: 100 };   // 1 pt = 1 m of altitude
   // game-side names for each rarity (the board keeps its own tier names)
   const BIRD = { common: "🍞 Breadcrumb", school: "🎒 Schooler", rare: "🕊️ Dove", deep: "🌆 Rooftop Pigeon", clever: "🧠 Too Clever", krill: "👑 King Pigeon" };
@@ -746,7 +761,8 @@
     if (!f || !Array.isArray(f.rounds)) return { v: 2, phase: "start", qi: 0, startedAt: 0, t0: 0, rounds: [] };
     const rounds = f.rounds.filter(r => r && typeof r.cat === "string").map(r => ({
       q: String(r.q || ""), cat: r.cat, hint: typeof r.hint === "string" ? r.hint : "",
-      ...(r.ended === "timer" || r.ended === "skip" ? { ended: r.ended } : {}),
+      ...(["timer", "skip", "strikes"].includes(r.ended) ? { ended: r.ended } : {}),
+      strikes: Math.min(STRIKES, Math.max(0, Number(r.strikes) || 0)),
       found: Array.isArray(r.found) ? r.found.filter(x => x && x.sp).map(x => ({ sp: String(x.sp), at: Number(x.at) || 0, ...(x.hint ? { hint: true } : {}) })) : [],
     }));
     const phase = ["start", "play", "between", "done"].includes(f.phase) ? f.phase : "start";
@@ -868,16 +884,21 @@
   function saveFlight() { if (practice) return; local.set(saveKey, realFlight); pushScore(); }
   function takeOff() {
     if (db && !(stimsLoaded && qLoaded)) return;
+    if (!practice && !$("name").value.trim()) {
+      const nm = $("startName").value.trim().slice(0, 30);
+      if (!nm) { $("nameAsk").hidden = false; $("startName").focus(); $("startName").classList.remove("shake"); void $("startName").offsetWidth; $("startName").classList.add("shake"); return; }
+      $("name").value = nm; local.set("prakrillion-name", nm);
+    }
     const plan = practice ? (practice.plan || flightPlanFor(practice.date)) : pickFlight(today);
     flight = { v: 2, phase: "play", qi: 0, startedAt: Date.now(), t0: Date.now(), rounds: plan.map(q => ({ ...q, hint: "", found: [] })) };
     if (!practice) realFlight = flight;
-    sfx("flap"); saveFlight(); renderGame(); $("guess").focus();
+    sfx("flap"); saveFlight(); renderGame(); renderLocks(); $("guess").focus();
   }
   function endRound(byTimer) {
     if (flight.phase !== "play") return;
     clearTimeout(advanceTimer); advanceTimer = 0; $("guess").disabled = false;
     flight.phase = "between"; flight.startedAt = 0;
-    round().ended = byTimer === true ? "timer" : "skip";
+    round().ended = byTimer === "strikes" ? "strikes" : byTimer === true ? "timer" : "skip";
     if (byTimer === true) sfx("sad");
     saveFlight(); renderGame();
   }
@@ -885,7 +906,7 @@
     if (flight.phase !== "between") return;
     if (flight.qi >= flight.rounds.length - 1) { flight.phase = "done"; flight.qi = flight.rounds.length; }
     else { flight.qi++; flight.phase = "play"; flight.startedAt = Date.now(); }
-    saveFlight(); renderGame();
+    saveFlight(); renderGame(); renderLocks();
     if (flight.phase === "play") $("guess").focus();
   }
   const timeLeft = () => Math.max(0, ROUND_SECS - (Date.now() - flight.startedAt) / 1000);
@@ -910,6 +931,14 @@
 
   let pendingAdd = null;   // a wrong guess the player can turn into a new stim
   let advanceTimer = 0;    // one stim per question: a correct answer moves on after a beat
+  // a wrong stim costs a strike; 3 strikes ends the question with nothing
+  function strike(r) {
+    r.strikes = (r.strikes || 0) + 1;
+    saveFlight();
+    if (r.strikes >= STRIKES) { sfx("sad"); endRound("strikes"); return true; }
+    return false;
+  }
+  const strikesLeft = r => { const n = STRIKES - (r.strikes || 0); return `(${n} ${n === 1 ? "try" : "tries"} left)`; };
   function guess() {
     if (flight.phase !== "play" || advanceTimer || round().found.length) return;
     if (timeLeft() <= 0) return endRound(true);
@@ -942,9 +971,12 @@
     } else if (stims.some(s => key(s.stim) === g && mineFresh(s))) {
       feedback("you added that one today, so it counts for you starting tomorrow 😉");
     } else if (stims.some(s => key(s.stim) === g)) {
-      feedback("real stim, wrong question 🤔");
+      if (strike(r)) return;
+      feedback(`real stim, wrong question 🤔 ${strikesLeft(r)}`, "#ff6b6b");
+      sfx("nope");
     } else {
-      feedback("not in the prakrillion ❌", "#ff6b6b");
+      if (strike(r)) return;
+      feedback(`not in the prakrillion ❌ ${strikesLeft(r)}`, "#ff6b6b");
       sfx("nope");
       if (!readOnly && !practice && g.length >= 3) {
         pendingAdd = { stim: raw.trim().toLowerCase().slice(0, 40), cat: r.cat };
@@ -1009,6 +1041,7 @@
     if (ph === "start") {
       $("qtext").textContent = practice ? (practice.label ? `${practice.label}: ${practice.plan.length} question${practice.plan.length === 1 ? "" : "s"}` : "replay an old flight?") : "ready for takeoff?";
       $("stStart").hidden = false;
+      $("nameAsk").hidden = !!practice || !!$("name").value.trim();
       return;
     }
     if (ph === "done") {
@@ -1042,6 +1075,7 @@
     $("roundNum").textContent = `question ${flight.qi + 1} of ${flight.rounds.length}`;
     const all = answersFor(r.cat);
     $("found").textContent = r.found.length;
+    $("strikes").textContent = "❌".repeat(r.strikes || 0) + "⚪".repeat(STRIKES - (r.strikes || 0)) + " tries";
     $("total").textContent = all.length;
 
     if (ph === "play") {
@@ -1064,7 +1098,7 @@
       $("addStim").hidden = true;
       const f0 = r.found[0], a0 = f0 && all.find(a => a.sp === f0.sp), rr0 = f0 && rarity(playDate(), r.cat, f0.sp);
       $("roundMsg").textContent = f0 ? `${a0 ? a0.stim : f0.sp}! ${BIRD[rr0.tier]} +${findPts(playDate(), r.cat, f0)} m`
-        : r.ended === "timer" ? "⏰ time's up! no stim this round." : "no stim this round.";
+        : r.ended === "strikes" ? "❌❌❌ three strikes. no stim this round." : r.ended === "timer" ? "⏰ time's up! no stim this round." : "no stim this round.";
       $("roundMsg").style.color = f0 ? COLORS[rr0.tier] : "";
       $("reveal").innerHTML = "";
       for (const a of all) $("reveal").append(chip(a, r, true));
@@ -1099,6 +1133,9 @@
   }
   function renderPacks() {
     const list = $("packList");
+    const lock = midFlight() && !practice;
+    if (lock) { list.innerHTML = `<span class="empty">🔒 finish today's flight first.</span>`; list.dataset.lock = "1"; return; }
+    if (list.dataset.lock) { list.innerHTML = ""; delete list.dataset.lock; }
     if (list.children.length) return;
     const u = document.createElement("button"); u.textContent = "∞ unlimited (random questions)"; u.onclick = startUnlimited; list.append(u);
     for (const pk of PACKS) { const b = document.createElement("button"); b.textContent = pk.name; b.onclick = () => startPack(pk); list.append(b); }
@@ -1115,6 +1152,7 @@
   function renderArchive() {
     const list = $("archiveList");
     list.innerHTML = "";
+    if (midFlight() && !practice) { list.innerHTML = `<span class="empty">🔒 finish today's flight first.</span>`; return; }
     for (let d = shiftDate(today, -1); d >= START; d = shiftDate(d, -1)) {
       const b = document.createElement("button");
       b.textContent = `#${dayNumOf(d)} · ${niceDate(d)}`;
@@ -1468,11 +1506,14 @@
     saveQuestions(customQs.concat({ q, cat, added: today }));
   };
 
+  function renderLocks() { renderBoard(); renderArchive(); renderPacks(); }
   function renderAll() { renderPacks(); renderGame(); renderLeaderboard(); renderH2H(); renderYesterday(); renderArchive(); renderBoard(); renderOwnerTools(); renderSoundBtn(); }
 
   // ===== Events =====
   $("name").addEventListener("change", () => { local.set("prakrillion-name", $("name").value.trim()); $("lbNote").textContent = "🥇 = found a stim before anyone else today · 🔥 = days in a row"; if (realFlight.phase !== "start") pushScore(); });
   $("takeOff").onclick = takeOff;
+  $("startName").addEventListener("keydown", e => { if (e.key === "Enter") takeOff(); });
+  $("boardBox").addEventListener("toggle", () => { if (boardLocked() && $("boardBox").open) $("boardBox").open = false; });
   $("guessBtn").onclick = guess;
   $("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
   $("skip").onclick = () => endRound();

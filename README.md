@@ -11,6 +11,7 @@ Type any word or name and it gets pra'd: the first consonants are swapped for "p
 - Stuck for 12 seconds? Take a 💡 hint (first letters of one answer) for half the meters.
 - Guess something that isn't a stim yet? Add it on the spot. It counts for everyone else right away, and for you from tomorrow.
 - One stim per question, like Krillion: a right answer flies you straight to the next question.
+- 3 wrong tries and the question ends with nothing. The full board, past flights and packs stay locked until you've finished today's flight. New players name their pigeon before takeoff.
 - Stims friends add mid-flight go into Max's ⏳ review queue and only count once approved.
 - ⭐ Pranav-certified: Max picks who can certify; certified stims are worth +25 m.
 - Themed days: 😤 Mood Monday, 📚 Study Wednesday, 🏈 Football Friday, 🍔 Food Sunday, 🎄 holiday flights Dec 1–25 (themed questions go first).
