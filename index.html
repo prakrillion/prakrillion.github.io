@@ -621,7 +621,14 @@
     {"id": "seed3-12", "stim": "prath", "recipe": "pra + math", "tier": "common", "cats": ["class", "college"], "at": 1797150000012},
     {"id": "seed3-13", "stim": "prio", "recipe": "pra + bio", "tier": "rare", "cats": ["class", "college"], "at": 1797150000013},
     {"id": "seed3-14", "stim": "precon", "recipe": "pra + econ", "tier": "deep", "cats": ["class", "college"], "at": 1797150000014},
-    {"id": "seed3-15", "stim": "prenglish", "recipe": "pra + English", "tier": "common", "cats": ["class", "college"], "at": 1797150000015}
+    {"id": "seed3-15", "stim": "prenglish", "recipe": "pra + English", "tier": "common", "cats": ["class", "college"], "at": 1797150000015},
+    {"id": "seed4-00", "stim": "prifa night", "recipe": "pra + FIFA night", "tier": "rare", "cats": ["hangout"], "at": 1797160000000},
+    {"id": "seed4-01", "stim": "prame night", "recipe": "pra + game night", "tier": "rare", "cats": ["hangout"], "at": 1797160000001},
+    {"id": "seed4-02", "stim": "pring pong", "recipe": "pra + ping pong", "tier": "rare", "cats": ["hangout"], "at": 1797160000002},
+    {"id": "seed4-03", "stim": "prostco", "recipe": "pra + Costco", "tier": "rare", "cats": ["hangout"], "at": 1797160000003},
+    {"id": "seed4-04", "stim": "proober", "recipe": "pra + Uber", "tier": "rare", "cats": ["hangout"], "at": 1797160000004},
+    {"id": "seed4-05", "stim": "proritos", "recipe": "pra + Doritos", "tier": "rare", "cats": ["hangout"], "at": 1797160000005},
+    {"id": "seed4-06", "stim": "prenmo me", "recipe": "pra + Venmo me", "tier": "deep", "cats": ["hangout"], "at": 1797160000006}
   ];
   const RANDOM_WORDS = [
     "car", "taco", "salad", "monday", "lebron", "tesla", "laptop", "nap", "gym", "pizza", "calc", "midterm",
@@ -678,7 +685,7 @@
     const byId = new Map(saved.map(x => [x.id, x])), seedIds = new Set(SEED.map(x => x.id));
     return saved.filter(x => !seedIds.has(x.id)).concat(SEED.map(x => (byId.get(x.id) || {}).edited ? byId.get(x.id) : x));
   })();
-  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}, {"added": "2026-12-13", "cat": "uw", "q": "Name a pra'd UW building or spot"}, {"added": "2026-12-13", "cat": "class", "q": "Name a pra'd class"}];
+  const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}, {"added": "2026-12-13", "cat": "uw", "q": "Name a pra'd UW building or spot"}, {"added": "2026-12-13", "cat": "class", "q": "Name a pra'd class"}, {"added": "2026-12-13", "cat": "hangout", "q": "Name a pra'd thing the group does"}];
   let customQs = SEED_QUESTIONS.slice();                    // {q, cat, added} from config/questions (owner-managed)
   let scoreDocs = {};                   // scores/<person> -> {name, days: {date: {found, gaveUp, pts, total}}}
   let db = null, readOnly = false, isOwner = false, uid = null;
