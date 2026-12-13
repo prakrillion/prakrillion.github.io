@@ -219,6 +219,8 @@
   #nameAsk input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--lime); background: #00000066; color: #fff; text-align: center; }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .signin { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; font-size: .85rem; opacity: .85; }
+  .signin button { font: inherit; font-weight: 800; padding: 8px 14px; border-radius: 12px; border: 1px solid #ffffff33; background: #ffffff14; color: #fff; cursor: pointer; }
   .guessrow { flex-wrap: nowrap; }
   .guessrow input { min-width: 0; }
   @media (max-width: 600px) {
@@ -333,6 +335,10 @@
   <section class="lb">
     <div class="row lbname">
       <input id="name" placeholder="your name (to get on the leaderboard)" maxlength="30" autocomplete="off" style="font-size:1rem;padding:10px 14px">
+    </div>
+    <div class="signin" id="signinRow" hidden>
+      <span id="signinText">playing as a guest on this device</span>
+      <button id="signinBtn">🔑 sign in with Google</button>
     </div>
     <div class="lbcol">
       <h3>🏆 today</h3>
@@ -574,7 +580,7 @@
         await db.collection("stimsby").doc(uid).set({ items: mine });
         return true;
       } catch (e) {
-        if (e && e.code === "invalid_argument") { readOnly = true; setStatus("you can view this board, but the owner hasn't given you permission to add."); }
+        if (e && (e.code === "invalid_argument" || e.code === "permission-denied")) { readOnly = true; setStatus("you can view this board, but the owner hasn't given you permission to add."); }
         else setStatus("couldn't save that one — try again.");
         return false;
       }
@@ -1229,7 +1235,7 @@
       const days = { ...(mine.days || {}), [today]: { ...realFlight, pts: altitudeOf(realFlight, today) } };
       await db.collection("scores").doc(uid).set({ name: $("name").value.trim().slice(0, 30), days });
     }).catch(e => {
-      if (e && e.code === "invalid_argument") $("lbNote").textContent = "you can watch the leaderboard, but the owner hasn't given you permission to join.";
+      if (e && (e.code === "invalid_argument" || e.code === "permission-denied")) $("lbNote").textContent = "you can watch the leaderboard, but the owner hasn't given you permission to join.";
     });
   }
 
@@ -1567,7 +1573,11 @@
   renderAll();
   setStatus("this board is only saved in your browser");
 
-  // ===== Shared mode: light up when the db capability is available =====
+  // ===== Shared mode =====
+  // On claude.ai the page gets Claude's db; on the real website (GitHub Pages) it uses Firebase.
+  // Paste the Firebase web config here (it's meant to be public; the security rules protect the data).
+  const FIREBASE_CONFIG = null;
+
   if (window.claude && claude.use) {
     setStatus("connecting to the shared board…");
     claude.use("db").then(async found => {
@@ -1578,6 +1588,74 @@
         if (user) { isOwner = await user.isOwner(); uid = await user.id(); }
       } catch {}
       if (!uid && !isOwner) readOnly = true;
+      subscribe();
+    });
+  } else if (FIREBASE_CONFIG) {
+    startFirebase().catch(e => { console.error(e); setStatus("can't reach the shared board right now. your flight still saves on this device."); });
+  }
+
+  function loadScript(src) {
+    return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = fail; document.head.append(t); });
+  }
+  async function startFirebase() {
+    setStatus("connecting to the shared board…");
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    await loadScript(base + "firebase-app-compat.js");
+    await Promise.all([loadScript(base + "firebase-auth-compat.js"), loadScript(base + "firebase-firestore-compat.js")]);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
+    if (!auth.currentUser) await auth.signInAnonymously();
+    const me = auth.currentUser;
+    uid = me.uid;
+    db = firebase.firestore();
+
+    // owner = whoever is stored in config/owner; only the owner's Google account can write it (see firestore.rules)
+    if (!me.isAnonymous) {
+      try {
+        const o = await db.doc("config/owner").get();
+        if (o.exists && o.data().uid === uid) isOwner = true;
+        else if (!o.exists) { await db.doc("config/owner").set({ uid }); isOwner = true; }
+      } catch {}
+    }
+    // first visit by the owner: load the starter stims and questions
+    if (isOwner) {
+      try {
+        const have = await db.collection("stimsby").limit(1).get();
+        if (have.empty) {
+          const seed = await (await fetch("seed.json")).json();
+          const batch = db.batch();
+          for (const [id, data] of Object.entries(seed.stimsby)) batch.set(db.collection("stimsby").doc(id), data);
+          for (const [id, data] of Object.entries(seed.config)) batch.set(db.collection("config").doc(id), data);
+          await batch.commit();
+        }
+      } catch (e) { console.error("seeding failed", e); }
+    }
+
+    // sign in with Google to keep your pigeon on every device (and to be the owner)
+    $("signinRow").hidden = false;
+    if (me.isAnonymous) {
+      $("signinText").textContent = "playing as a guest on this device";
+      $("signinBtn").textContent = "🔑 sign in with Google to keep your pigeon on every device";
+      $("signinBtn").onclick = async () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        try { await auth.currentUser.linkWithPopup(provider); }
+        catch (e) {
+          if (e.code === "auth/credential-already-in-use" && e.credential) await auth.signInWithCredential(e.credential);
+          else if (e.code !== "auth/popup-closed-by-user") { setStatus("couldn't sign in: " + (e.message || e.code)); return; }
+          else return;
+        }
+        location.reload();
+      };
+    } else {
+      $("signinText").textContent = `signed in as ${me.displayName || me.email || "you"}${isOwner ? " · owner" : ""}`;
+      $("signinBtn").textContent = "sign out";
+      $("signinBtn").onclick = async () => { await auth.signOut(); location.reload(); };
+    }
+    subscribe();
+  }
+
+  function subscribe() {
       stims = []; renderAll();
       const timer = setTimeout(() => { if (!stimsLoaded) setStatus("can't reach the shared board yet…"); }, 10000);
       const lost = () => { clearTimeout(timer); setStatus("lost connection to the shared board."); };
@@ -1629,7 +1707,6 @@
         }
         renderAll();
       }, lost);
-    });
   }
 }
 </script>

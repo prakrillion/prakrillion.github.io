@@ -1,0 +1,1299 @@
+{
+ "stimsby": {
+  "seed": {
+   "items": [
+    {
+     "at": 1,
+     "by": "",
+     "cats": [],
+     "id": "seed-prar",
+     "recipe": "pra + car",
+     "stim": "prar",
+     "tier": "deep"
+    },
+    {
+     "at": 2,
+     "by": "",
+     "cats": [
+      "person"
+     ],
+     "id": "seed-prash",
+     "recipe": "pra + yash",
+     "stim": "prash",
+     "tier": "school"
+    },
+    {
+     "at": 3,
+     "by": "",
+     "cats": [
+      "person",
+      "athlete"
+     ],
+     "id": "seed-praka",
+     "recipe": "pra + bukayo saka",
+     "stim": "praka",
+     "tier": "clever"
+    },
+    {
+     "at": 1797052500000,
+     "by": "",
+     "cats": [],
+     "id": "seed-prizz",
+     "recipe": "pra + rizz",
+     "stim": "prizz",
+     "tier": "clever"
+    },
+    {
+     "at": 1797052900001,
+     "by": "",
+     "cats": [
+      "food"
+     ],
+     "id": "seed-praderjoes",
+     "recipe": "pra + trader joe's",
+     "stim": "praderjoes",
+     "tier": "rare"
+    },
+    {
+     "at": 1797052900002,
+     "by": "",
+     "cats": [
+      "food"
+     ],
+     "id": "seed-prafeway",
+     "recipe": "pra + safeway",
+     "stim": "prafeway",
+     "tier": "rare"
+    },
+    {
+     "at": 1797052900003,
+     "by": "",
+     "cats": [
+      "person"
+     ],
+     "id": "seed-praisha",
+     "recipe": "pra + saisha",
+     "stim": "praisha",
+     "tier": "rare"
+    },
+    {
+     "at": 1797052900004,
+     "by": "",
+     "cats": [],
+     "id": "seed-pra",
+     "recipe": "just pra",
+     "stim": "pra",
+     "tier": "common"
+    },
+    {
+     "at": 1797052900005,
+     "by": "",
+     "cats": [
+      "person"
+     ],
+     "id": "seed-pra-nav",
+     "recipe": "",
+     "stim": "pra nav",
+     "tier": "clever"
+    },
+    {
+     "at": 1797052900006,
+     "by": "",
+     "cats": [
+      "person"
+     ],
+     "id": "seed-pranav",
+     "recipe": "",
+     "stim": "pranav",
+     "tier": "clever"
+    },
+    {
+     "at": 1797052900007,
+     "by": "",
+     "cats": [
+      "person"
+     ],
+     "id": "seed-prax",
+     "recipe": "",
+     "stim": "prax",
+     "tier": "school"
+    },
+    {
+     "at": 1797052900008,
+     "by": "",
+     "cats": [
+      "person"
+     ],
+     "id": "seed-pramy",
+     "recipe": "",
+     "stim": "pramy",
+     "tier": "school"
+    },
+    {
+     "at": 1797052900009,
+     "by": "",
+     "cats": [
+      "pab"
+     ],
+     "id": "seed-pab",
+     "recipe": "",
+     "stim": "pab",
+     "tier": "school"
+    },
+    {
+     "at": 1797052900010,
+     "by": "",
+     "cats": [
+      "apartment"
+     ],
+     "id": "seed-prathroom",
+     "recipe": "pra + bathroom",
+     "stim": "prathroom",
+     "tier": "school"
+    },
+    {
+     "at": 1797053000001,
+     "by": "",
+     "cats": [
+      "pab",
+      "apartment"
+     ],
+     "id": "seed-pabtub",
+     "recipe": "",
+     "stim": "pabtub",
+     "tier": "rare"
+    },
+    {
+     "at": 1797053000002,
+     "by": "",
+     "cats": [
+      "person",
+      "athlete"
+     ],
+     "id": "seed-pram-darnold",
+     "recipe": "pra + sam darnold",
+     "stim": "pram darnold",
+     "tier": "krill"
+    },
+    {
+     "at": 1797053300001,
+     "by": "",
+     "cats": [
+      "pab"
+     ],
+     "id": "seed-pabber",
+     "recipe": "",
+     "stim": "pabber",
+     "tier": "common"
+    },
+    {
+     "at": 1797053300002,
+     "by": "",
+     "cats": [
+      "pab"
+     ],
+     "id": "seed-pabba",
+     "recipe": "",
+     "stim": "pabba",
+     "tier": "school"
+    },
+    {
+     "at": 1797053300003,
+     "by": "",
+     "cats": [
+      "mood"
+     ],
+     "id": "seed-prangry",
+     "recipe": "pra + angry",
+     "stim": "prangry",
+     "tier": "rare"
+    },
+    {
+     "at": 1797053300004,
+     "by": "",
+     "cats": [
+      "mood"
+     ],
+     "id": "seed-prahangry",
+     "recipe": "pra + hangry",
+     "stim": "prahangry",
+     "tier": "deep"
+    },
+    {
+     "at": 1797053300005,
+     "by": "",
+     "cats": [
+      "mood"
+     ],
+     "id": "seed-pragrumpy",
+     "recipe": "pra + grumpy",
+     "stim": "pragrumpy",
+     "tier": "deep"
+    },
+    {
+     "at": 1797053300006,
+     "by": "",
+     "cats": [
+      "mood"
+     ],
+     "id": "seed-prabusy",
+     "recipe": "pra + busy",
+     "stim": "prabusy",
+     "tier": "rare"
+    },
+    {
+     "at": 1797053300007,
+     "by": "",
+     "cats": [
+      "food"
+     ],
+     "id": "seed-praladdins",
+     "recipe": "pra + aladdin's",
+     "stim": "praladdins",
+     "tier": "deep"
+    },
+    {
+     "at": 1797053300008,
+     "by": "",
+     "cats": [
+      "food"
+     ],
+     "id": "seed-prall-a-chicken",
+     "recipe": "",
+     "stim": "prall-a-chicken",
+     "tier": "deep"
+    },
+    {
+     "at": 1797053300009,
+     "by": "",
+     "cats": [
+      "apartment"
+     ],
+     "id": "seed-prabed",
+     "recipe": "pra + bed",
+     "stim": "prabed",
+     "tier": "school"
+    },
+    {
+     "at": 1797053300010,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prablitzen",
+     "recipe": "pra + blitzen",
+     "stim": "prablitzen",
+     "tier": "rare"
+    },
+    {
+     "at": 1797053300011,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prudolph",
+     "recipe": "pra + rudolph",
+     "stim": "prudolph",
+     "tier": "rare"
+    },
+    {
+     "at": 1797053300012,
+     "by": "",
+     "cats": [
+      "person",
+      "athlete"
+     ],
+     "id": "seed-prakaaa",
+     "recipe": "all 3 a's or it doesn't count",
+     "stim": "prakaaa",
+     "tier": "deep"
+    },
+    {
+     "at": 1797056400001,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-prazing",
+     "recipe": "pra + glazing",
+     "stim": "prazing",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400002,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-pringe",
+     "recipe": "pra + cringe",
+     "stim": "pringe",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400003,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-pro",
+     "recipe": "pra + bro",
+     "stim": "pro",
+     "tier": "common"
+    },
+    {
+     "at": 1797056400004,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-prude",
+     "recipe": "pra + dude",
+     "stim": "prude",
+     "tier": "school"
+    },
+    {
+     "at": 1797056400005,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-prooked",
+     "recipe": "pra + cooked",
+     "stim": "prooked",
+     "tier": "school"
+    },
+    {
+     "at": 1797056400006,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-praura",
+     "recipe": "pra + aura",
+     "stim": "praura",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400007,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-pralulu",
+     "recipe": "pra + delulu",
+     "stim": "pralulu",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400008,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-prowkey",
+     "recipe": "pra + lowkey",
+     "stim": "prowkey",
+     "tier": "school"
+    },
+    {
+     "at": 1797056400009,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-praussin",
+     "recipe": "pra + bussin",
+     "stim": "praussin",
+     "tier": "deep"
+    },
+    {
+     "at": 1797056400010,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-preadass",
+     "recipe": "pra + deadass",
+     "stim": "preadass",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400011,
+     "by": "",
+     "cats": [
+      "meme"
+     ],
+     "id": "seed-praskill-issue",
+     "recipe": "pra + skill issue",
+     "stim": "praskill issue",
+     "tier": "deep"
+    },
+    {
+     "at": 1797056400012,
+     "by": "",
+     "cats": [
+      "meme"
+     ],
+     "id": "seed-let-him-prook",
+     "recipe": "pra + let him cook",
+     "stim": "let him prook",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400013,
+     "by": "",
+     "cats": [
+      "slang"
+     ],
+     "id": "seed-prook",
+     "recipe": "pra + cook",
+     "stim": "prook",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400014,
+     "by": "",
+     "cats": [
+      "meme"
+     ],
+     "id": "seed-prash-out",
+     "recipe": "pra + crash out",
+     "stim": "prash out",
+     "tier": "krill"
+    },
+    {
+     "at": 1797056400015,
+     "by": "",
+     "cats": [
+      "meme"
+     ],
+     "id": "seed-prain-rot",
+     "recipe": "pra + brain rot",
+     "stim": "prain rot",
+     "tier": "school"
+    },
+    {
+     "at": 1797056400016,
+     "by": "",
+     "cats": [
+      "meme"
+     ],
+     "id": "seed-were-so-prack",
+     "recipe": "pra + we're so back",
+     "stim": "we're so prack",
+     "tier": "deep"
+    },
+    {
+     "at": 1797056400017,
+     "by": "",
+     "cats": [
+      "meme"
+     ],
+     "id": "seed-praouch",
+     "recipe": "pra + touch (grass)",
+     "stim": "praouch",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400018,
+     "by": "",
+     "cats": [
+      "college"
+     ],
+     "id": "seed-prat",
+     "recipe": "pra + frat",
+     "stim": "prat",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400019,
+     "by": "",
+     "cats": [
+      "college"
+     ],
+     "id": "seed-pranvas",
+     "recipe": "pra + canvas",
+     "stim": "pranvas",
+     "tier": "deep"
+    },
+    {
+     "at": 1797056400020,
+     "by": "",
+     "cats": [
+      "college"
+     ],
+     "id": "seed-proffice-hours",
+     "recipe": "pra + office hours",
+     "stim": "proffice hours",
+     "tier": "rare"
+    },
+    {
+     "at": 1797056400021,
+     "by": "",
+     "cats": [
+      "college"
+     ],
+     "id": "seed-pragame",
+     "recipe": "pra + pregame",
+     "stim": "pragame",
+     "tier": "deep"
+    }
+   ]
+  },
+  "seed-reindeer": {
+   "items": [
+    {
+     "at": 1797059200001,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prasher",
+     "recipe": "pra + dasher",
+     "stim": "prasher",
+     "tier": "rare"
+    },
+    {
+     "at": 1797059200002,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prancer",
+     "recipe": "pra + dancer (or just prancer, who was already a stim)",
+     "stim": "prancer",
+     "tier": "clever"
+    },
+    {
+     "at": 1797059200003,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prixen",
+     "recipe": "pra + vixen",
+     "stim": "prixen",
+     "tier": "rare"
+    },
+    {
+     "at": 1797059200004,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-promet",
+     "recipe": "pra + comet",
+     "stim": "promet",
+     "tier": "deep"
+    },
+    {
+     "at": 1797059200005,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prupid",
+     "recipe": "pra + cupid",
+     "stim": "prupid",
+     "tier": "deep"
+    },
+    {
+     "at": 1797059200006,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-pronner",
+     "recipe": "pra + donner",
+     "stim": "pronner",
+     "tier": "deep"
+    },
+    {
+     "at": 1797059200007,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-pronder",
+     "recipe": "pra + donder (the old spelling of donner)",
+     "stim": "pronder",
+     "tier": "krill"
+    },
+    {
+     "at": 1797059200008,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prolive",
+     "recipe": "pra + olive, the other reindeer",
+     "stim": "prolive",
+     "tier": "deep"
+    },
+    {
+     "at": 1797059200009,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prarice",
+     "recipe": "pra + clarice, rudolph's girlfriend",
+     "stim": "prarice",
+     "tier": "krill"
+    },
+    {
+     "at": 1797059200010,
+     "by": "",
+     "cats": [
+      "reindeer"
+     ],
+     "id": "seed-prantas-sleigh",
+     "recipe": "pra + santa (not a reindeer, but he drives them)",
+     "stim": "pranta",
+     "tier": "school"
+    }
+   ]
+  },
+  "seed-more": {
+   "items": [
+    {
+     "id": "seed2-00",
+     "stim": "pralanda",
+     "recipe": "pra + Haaland",
+     "tier": "rare",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000000
+    },
+    {
+     "id": "seed2-01",
+     "stim": "pressi",
+     "recipe": "pra + Messi",
+     "tier": "common",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000001
+    },
+    {
+     "id": "seed2-02",
+     "stim": "pronaldo",
+     "recipe": "pra + Ronaldo",
+     "tier": "common",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000002
+    },
+    {
+     "id": "seed2-03",
+     "stim": "prappe",
+     "recipe": "pra + Mbappé",
+     "tier": "rare",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000003
+    },
+    {
+     "id": "seed2-04",
+     "stim": "prodegaard",
+     "recipe": "pra + Ødegaard",
+     "tier": "deep",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000004
+    },
+    {
+     "id": "seed2-05",
+     "stim": "praliba",
+     "recipe": "pra + Saliba",
+     "tier": "deep",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000005
+    },
+    {
+     "id": "seed2-06",
+     "stim": "price",
+     "recipe": "pra + Declan Rice (already a word)",
+     "tier": "clever",
+     "cats": [
+      "athlete",
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000006
+    },
+    {
+     "id": "seed2-07",
+     "stim": "prellingham",
+     "recipe": "pra + Bellingham",
+     "tier": "rare",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000007
+    },
+    {
+     "id": "seed2-08",
+     "stim": "pramal",
+     "recipe": "pra + Yamal",
+     "tier": "rare",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000008
+    },
+    {
+     "id": "seed2-09",
+     "stim": "prarteta",
+     "recipe": "pra + Arteta",
+     "tier": "deep",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000009
+    },
+    {
+     "id": "seed2-10",
+     "stim": "pralkout",
+     "recipe": "pra + a FIFA pack walkout",
+     "tier": "deep",
+     "cats": [
+      "fifa"
+     ],
+     "by": "",
+     "at": 1797070000010
+    },
+    {
+     "id": "seed2-11",
+     "stim": "prebron",
+     "recipe": "pra + LeBron",
+     "tier": "common",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000011
+    },
+    {
+     "id": "seed2-12",
+     "stim": "prurry",
+     "recipe": "pra + Curry",
+     "tier": "common",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000012
+    },
+    {
+     "id": "seed2-13",
+     "stim": "prokic",
+     "recipe": "pra + Jokić",
+     "tier": "rare",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000013
+    },
+    {
+     "id": "seed2-14",
+     "stim": "prembanyama",
+     "recipe": "pra + Wembanyama",
+     "tier": "deep",
+     "cats": [
+      "athlete"
+     ],
+     "by": "",
+     "at": 1797070000014
+    },
+    {
+     "id": "seed2-15",
+     "stim": "pronics",
+     "recipe": "pra + the Seattle Sonics, RIP",
+     "tier": "krill",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000015
+    },
+    {
+     "id": "seed2-16",
+     "stim": "preahawks",
+     "recipe": "pra + Seahawks",
+     "tier": "rare",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000016
+    },
+    {
+     "id": "seed2-17",
+     "stim": "prusky",
+     "recipe": "pra + Husky",
+     "tier": "common",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000017
+    },
+    {
+     "id": "seed2-18",
+     "stim": "the prave",
+     "recipe": "pra + the Ave",
+     "tier": "rare",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000018
+    },
+    {
+     "id": "seed2-19",
+     "stim": "pred square",
+     "recipe": "pra + Red Square",
+     "tier": "rare",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000019
+    },
+    {
+     "id": "seed2-20",
+     "stim": "pruzzallo",
+     "recipe": "pra + Suzzallo",
+     "tier": "deep",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000020
+    },
+    {
+     "id": "seed2-21",
+     "stim": "prike place",
+     "recipe": "pra + Pike Place",
+     "tier": "rare",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000021
+    },
+    {
+     "id": "seed2-22",
+     "stim": "pramazon",
+     "recipe": "pra + Amazon",
+     "tier": "rare",
+     "cats": [
+      "seattle"
+     ],
+     "by": "",
+     "at": 1797070000022
+    },
+    {
+     "id": "seed2-23",
+     "stim": "praining",
+     "recipe": "pra + raining, always",
+     "tier": "common",
+     "cats": [
+      "seattle",
+      "mood"
+     ],
+     "by": "",
+     "at": 1797070000023
+    },
+    {
+     "id": "seed2-24",
+     "stim": "preetcode",
+     "recipe": "pra + LeetCode",
+     "tier": "rare",
+     "cats": [
+      "cs"
+     ],
+     "by": "",
+     "at": 1797070000024
+    },
+    {
+     "id": "seed2-25",
+     "stim": "prithub",
+     "recipe": "pra + GitHub",
+     "tier": "rare",
+     "cats": [
+      "cs"
+     ],
+     "by": "",
+     "at": 1797070000025
+    },
+    {
+     "id": "seed2-26",
+     "stim": "prack overflow",
+     "recipe": "pra + Stack Overflow",
+     "tier": "deep",
+     "cats": [
+      "cs"
+     ],
+     "by": "",
+     "at": 1797070000026
+    },
+    {
+     "id": "seed2-27",
+     "stim": "prerge conflict",
+     "recipe": "pra + merge conflict",
+     "tier": "deep",
+     "cats": [
+      "cs"
+     ],
+     "by": "",
+     "at": 1797070000027
+    },
+    {
+     "id": "seed2-28",
+     "stim": "printernship",
+     "recipe": "pra + internship",
+     "tier": "rare",
+     "cats": [
+      "cs",
+      "college"
+     ],
+     "by": "",
+     "at": 1797070000028
+    },
+    {
+     "id": "seed2-29",
+     "stim": "prapstone",
+     "recipe": "pra + capstone",
+     "tier": "deep",
+     "cats": [
+      "cs",
+      "college"
+     ],
+     "by": "",
+     "at": 1797070000029
+    },
+    {
+     "id": "seed2-30",
+     "stim": "prava",
+     "recipe": "pra + Java",
+     "tier": "rare",
+     "cats": [
+      "cs"
+     ],
+     "by": "",
+     "at": 1797070000030
+    },
+    {
+     "id": "seed2-31",
+     "stim": "prython",
+     "recipe": "pra + Python",
+     "tier": "clever",
+     "cats": [
+      "cs"
+     ],
+     "by": "",
+     "at": 1797070000031
+    },
+    {
+     "id": "seed2-32",
+     "stim": "proba",
+     "recipe": "pra + boba",
+     "tier": "rare",
+     "cats": [
+      "food"
+     ],
+     "by": "",
+     "at": 1797070000032
+    },
+    {
+     "id": "seed2-33",
+     "stim": "pramen",
+     "recipe": "pra + ramen",
+     "tier": "rare",
+     "cats": [
+      "food"
+     ],
+     "by": "",
+     "at": 1797070000033
+    },
+    {
+     "id": "seed2-34",
+     "stim": "pripotle",
+     "recipe": "pra + Chipotle",
+     "tier": "deep",
+     "cats": [
+      "food"
+     ],
+     "by": "",
+     "at": 1797070000034
+    },
+    {
+     "id": "seed2-35",
+     "stim": "praco bell",
+     "recipe": "pra + Taco Bell",
+     "tier": "rare",
+     "cats": [
+      "food"
+     ],
+     "by": "",
+     "at": 1797070000035
+    },
+    {
+     "id": "seed2-36",
+     "stim": "prizza",
+     "recipe": "pra + pizza",
+     "tier": "common",
+     "cats": [
+      "food"
+     ],
+     "by": "",
+     "at": 1797070000036
+    },
+    {
+     "id": "seed2-37",
+     "stim": "prired",
+     "recipe": "pra + tired",
+     "tier": "common",
+     "cats": [
+      "mood"
+     ],
+     "by": "",
+     "at": 1797070000037
+    },
+    {
+     "id": "seed2-38",
+     "stim": "prored",
+     "recipe": "pra + bored",
+     "tier": "common",
+     "cats": [
+      "mood"
+     ],
+     "by": "",
+     "at": 1797070000038
+    },
+    {
+     "id": "seed2-39",
+     "stim": "prungover",
+     "recipe": "pra + hungover",
+     "tier": "rare",
+     "cats": [
+      "mood"
+     ],
+     "by": "",
+     "at": 1797070000039
+    },
+    {
+     "id": "seed2-40",
+     "stim": "prungry",
+     "recipe": "pra + hungry",
+     "tier": "common",
+     "cats": [
+      "mood"
+     ],
+     "by": "",
+     "at": 1797070000040
+    },
+    {
+     "id": "seed2-41",
+     "stim": "pruh",
+     "recipe": "pra + bruh",
+     "tier": "common",
+     "cats": [
+      "slang"
+     ],
+     "by": "",
+     "at": 1797070000041
+    },
+    {
+     "id": "seed2-42",
+     "stim": "no prap",
+     "recipe": "pra + no cap",
+     "tier": "rare",
+     "cats": [
+      "slang"
+     ],
+     "by": "",
+     "at": 1797070000042
+    },
+    {
+     "id": "seed2-43",
+     "stim": "prid",
+     "recipe": "pra + mid",
+     "tier": "rare",
+     "cats": [
+      "slang"
+     ],
+     "by": "",
+     "at": 1797070000043
+    },
+    {
+     "id": "seed2-44",
+     "stim": "prigma",
+     "recipe": "pra + sigma",
+     "tier": "rare",
+     "cats": [
+      "slang",
+      "meme"
+     ],
+     "by": "",
+     "at": 1797070000044
+    },
+    {
+     "id": "seed2-45",
+     "stim": "pranum tax",
+     "recipe": "pra + fanum tax",
+     "tier": "deep",
+     "cats": [
+      "slang",
+      "meme"
+     ],
+     "by": "",
+     "at": 1797070000045
+    },
+    {
+     "id": "seed2-46",
+     "stim": "it's priving",
+     "recipe": "pra + it's giving",
+     "tier": "deep",
+     "cats": [
+      "slang"
+     ],
+     "by": "",
+     "at": 1797070000046
+    },
+    {
+     "id": "seed2-47",
+     "stim": "prype",
+     "recipe": "pra + hype",
+     "tier": "common",
+     "cats": [
+      "slang"
+     ],
+     "by": "",
+     "at": 1797070000047
+    },
+    {
+     "id": "seed2-48",
+     "stim": "prom",
+     "recipe": "pra + mom",
+     "tier": "clever",
+     "cats": [
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000048
+    },
+    {
+     "id": "seed2-49",
+     "stim": "prime",
+     "recipe": "pra + time",
+     "tier": "clever",
+     "cats": [
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000049
+    },
+    {
+     "id": "seed2-50",
+     "stim": "pride",
+     "recipe": "pra + ride",
+     "tier": "clever",
+     "cats": [
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000050
+    },
+    {
+     "id": "seed2-51",
+     "stim": "prank",
+     "recipe": "pra + tank",
+     "tier": "clever",
+     "cats": [
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000051
+    },
+    {
+     "id": "seed2-52",
+     "stim": "proof",
+     "recipe": "pra + roof",
+     "tier": "clever",
+     "cats": [
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000052
+    },
+    {
+     "id": "seed2-53",
+     "stim": "prize",
+     "recipe": "pra + size",
+     "tier": "clever",
+     "cats": [
+      "realword"
+     ],
+     "by": "",
+     "at": 1797070000053
+    }
+   ]
+  }
+ },
+ "config": {
+  "questions": {
+   "list": [
+    {
+     "added": "2026-12-11",
+     "cat": "slang",
+     "q": "Name a pra'd slang word"
+    },
+    {
+     "added": "2026-12-11",
+     "cat": "meme",
+     "q": "Name a pra'd meme"
+    },
+    {
+     "added": "2026-12-11",
+     "cat": "college",
+     "q": "Name a pra'd part of college life"
+    },
+    {
+     "added": "2026-12-12",
+     "cat": "seattle",
+     "q": "Name a pra'd UW or Seattle thing"
+    },
+    {
+     "added": "2026-12-12",
+     "cat": "cs",
+     "q": "Name a pra'd coding thing"
+    },
+    {
+     "added": "2026-12-12",
+     "cat": "realword",
+     "q": "Name a stim that's secretly a real word"
+    }
+   ]
+  }
+ }
+}
