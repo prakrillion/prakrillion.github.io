@@ -698,7 +698,6 @@
     {"id": "seed7-14", "stim": "praseo", "recipe": "pra + Paseo", "tier": "deep", "cats": ["food", "seattlefood"], "at": 1797190000014},
     {"id": "seed7-15", "stim": "prop pot", "recipe": "pra + Top Pot Doughnuts", "tier": "deep", "cats": ["food", "seattlefood"], "at": 1797190000015},
     {"id": "seed7-16", "stim": "prorsel", "recipe": "pra + Morsel", "tier": "deep", "cats": ["food", "seattlefood"], "at": 1797190000016},
-    {"id": "seed7-17", "stim": "pruwajimaya", "recipe": "pra + Uwajimaya", "tier": "krill", "cats": ["food", "seattlefood"], "at": 1797190000017},
     {"id": "seed7-18", "stim": "preriyaki", "recipe": "pra + Seattle teriyaki", "tier": "rare", "cats": ["food", "seattlefood"], "at": 1797190000018},
     {"id": "seed7-19", "stim": "pralmon", "recipe": "pra + salmon", "tier": "rare", "cats": ["food", "seattlefood"], "at": 1797190000019},
     {"id": "seed7-20", "stim": "prowder", "recipe": "pra + clam chowder at Pike Place", "tier": "deep", "cats": ["food", "seattlefood"], "at": 1797190000020},
@@ -759,7 +758,8 @@
     if (!Array.isArray(saved)) return SEED.slice();
     // built-in stims always come from the latest list (unless you edited one); your own additions stay
     const byId = new Map(saved.map(x => [x.id, x])), seedIds = new Set(SEED.map(x => x.id));
-    return saved.filter(x => !seedIds.has(x.id)).concat(SEED.map(x => (byId.get(x.id) || {}).edited ? byId.get(x.id) : x));
+    return saved.filter(x => !seedIds.has(x.id) && !/^seed/.test(String(x.id))).concat(   // built-ins I removed go away too
+      SEED.map(x => (byId.get(x.id) || {}).edited ? byId.get(x.id) : x));
   })();
   const SEED_QUESTIONS = [{"added": "2026-12-11", "cat": "slang", "q": "Name a pra'd slang word"}, {"added": "2026-12-11", "cat": "meme", "q": "Name a pra'd meme"}, {"added": "2026-12-11", "cat": "college", "q": "Name a pra'd part of college life"}, {"added": "2026-12-12", "cat": "seattle", "q": "Name a pra'd UW or Seattle thing"}, {"added": "2026-12-12", "cat": "cs", "q": "Name a pra'd coding thing"}, {"added": "2026-12-12", "cat": "realword", "q": "Name a stim that's secretly a real word"}, {"added": "2026-12-13", "cat": "uw", "q": "Name a pra'd UW building or spot"}, {"added": "2026-12-13", "cat": "class", "q": "Name a pra'd class"}, {"added": "2026-12-13", "cat": "hangout", "q": "Name a pra'd thing the group does"}, {"added": "2026-12-13", "cat": "seattlefood", "q": "Name a pra'd Seattle food spot"}, {"added": "2026-12-14", "cat": "fifa", "q": "Name a pra'd FIFA team or FIFA thing"}];
   let customQs = SEED_QUESTIONS.slice();                    // {q, cat, added} from config/questions (owner-managed)
