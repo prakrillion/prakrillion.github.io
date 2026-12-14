@@ -22,7 +22,7 @@ Type any word or name and it gets pra'd: the first consonants are swapped for "p
 - ⚔️ head-to-head: compare your flight with a roommate's, question by question (after you finish, no spoilers).
 - 🎩 pigeon wardrobe (outfits unlock as you play), 🎒 themed packs and ∞ unlimited practice flights (don't count).
 - ⚔️ challenge links (your answers ride in the link, friends compare after they play), ⭐ stim of the day after you land, 📅 weekly recap in 📊 stats, installable on your phone's home screen.
-- 🔥 hard mode (15 s, no hints, double meters), ⚡ +10 m for answering in 5 s, 🌟 Sunday special (10 questions, hardest tags), ⚔️ group challenge links that grow as friends pass them on, 💡 suggest-a-stim (opens a GitHub issue).
+- 🔥 hard mode (15 s, no hints, double meters), ⚡ +10 m for answering in 5 s, 🌟 Sunday special (hardest tags), ⚔️ group challenge links that grow as friends pass them on, 💡 suggest-a-stim (opens a GitHub issue).
 - 🔁 pra translator: type a sentence, every word gets pra'd.
 - 📜 yesterday's flight recap, 🗂️ replay past flights for fun (doesn't count), 📊 personal stats and badges, 🔊 optional pigeon sounds, 🖼️ a result picture to share.
 
